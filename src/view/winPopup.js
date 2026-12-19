@@ -1,11 +1,26 @@
 import { CELL } from '../config/constants.js';
 import { config } from '../config/config.js';
 
+let activeOverlay = null;
+
+/**
+ * Close the active victory popup.
+ */
+export function closeWinPopup() {
+  if (activeOverlay) {
+    activeOverlay.remove();
+    activeOverlay = null;
+  }
+}
+
 export function showWinPopup(level, userBoard) {
+  closeWinPopup();
+
   const { winPopup } = config;
 
   // Затемнённый фон
   const overlay = document.createElement('div');
+  activeOverlay = overlay;
   overlay.style.position = 'fixed';
   overlay.style.top = 0;
   overlay.style.left = 0;
@@ -31,7 +46,7 @@ export function showWinPopup(level, userBoard) {
 
   // Заголовок
   const title = document.createElement('h2');
-  title.textContent = "🎉 Well done! 🎉";
+  title.textContent = '🎉 Well done! 🎉';
   title.style.margin = '0';
   modal.appendChild(title);
 
@@ -55,16 +70,16 @@ export function showWinPopup(level, userBoard) {
 
   // Кнопка закрытия
   const btn = document.createElement('button');
-  btn.textContent = "Close";
+  btn.textContent = 'Close';
   Object.assign(btn.style, {
     background: winPopup.button.background,
     color: winPopup.button.color,
     borderRadius: winPopup.button.borderRadius,
     padding: winPopup.button.padding,
     cursor: winPopup.button.cursor,
-    border: 'none'
+    border: 'none',
   });
-  btn.addEventListener('click', () => overlay.remove());
+  btn.addEventListener('click', closeWinPopup);
   modal.appendChild(btn);
 
   overlay.appendChild(modal);

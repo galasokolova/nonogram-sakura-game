@@ -39,3 +39,11 @@ export function resizeCanvas(level) {
   canvas.width = gridOffsetX + level.cols * cellWidth;
   canvas.height = gridOffsetY + level.rows * cellHeight;
 }
+
+/**
+ * Release references to the game canvas.
+ */
+export function destroyCanvas() {
+  canvas = null;
+  ctx = null;
+}
