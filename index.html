@@ -1,22 +1,26 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nonogram</title>
-  <link rel="stylesheet" href="assets/css/style.css" />
-</head>
+    <title>Sakura: The Flow of Time</title>
 
-<body>
-  <h1 class="main-title">Nonograms Sakura</h1>
-    <a href="public\black_white\black_white_nonograms.html">
-      <button class="main-button">Black-and-White Nonograms</button>
-    </a><br><br>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="./assets/css/style.css" />
+  </head>
 
-    <a href="">
-      <button class="main-button">Multicolor Nonograms</button><br><br>
-    </a>
-</body>
+  <body>
+    <!-- Persistent generative nature environment -->
+    <div id="nature-layer" aria-hidden="true"></div>
 
+    <!-- Dynamic application screens -->
+    <main id="app"></main>
+
+    <!-- Global application controls -->
+    <div id="global-controls"></div>
+
+    <!-- Application entry point -->
+    <script type="module" src="./src/main.js"></script>
+  </body>
 </html>
