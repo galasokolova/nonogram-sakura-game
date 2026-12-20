@@ -2,23 +2,13 @@ import { landscapeConfig } from './landscapeConfig.js';
 import { drawSnowCap } from './snowCap.js';
 import { drawMountainRidges } from './mountainRidges.js';
 
-let mountainBuffer = null;
-
 /**
- * Generate and cache the mountain layer.
+ * Draw the mountain and its details into a graphics buffer.
  */
-export function generateMountains(p) {
-  if (!mountainBuffer) {
-    mountainBuffer = p.createGraphics(p.width, p.height);
-  } else {
-    mountainBuffer.resizeCanvas(p.width, p.height);
-  }
-
-  mountainBuffer.clear();
-
-  drawMountainShape(mountainBuffer);
-  drawSnowCap(p, mountainBuffer);
-  drawMountainRidges(p, mountainBuffer);
+export function drawMountains(p, buffer) {
+    drawMountainShape(buffer);
+    drawSnowCap(p, buffer);
+    drawMountainRidges(p, buffer);
 }
 
 /**
@@ -127,15 +117,6 @@ function drawMountainShape(g) {
     ctx.restore();
     
     g.pop();
-}
-
-/**
- * Render the cached mountain layer.
- */
-export function drawMountains(p) {
-  if (mountainBuffer) {
-    p.image(mountainBuffer, 0, 0);
-  }
 }
 
 /**

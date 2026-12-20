@@ -1,15 +1,15 @@
 import {
-  generateSky,
-  drawSky,
-  destroySky,
+    generateSky,
+    drawSky,
+    destroySky,
 } from './sky.js';
 
 import {
-    generateMountains,
-    drawMountains,
-    drawMountainReflection,
-    destroyMountains,
-} from './mountains.js';
+    generateDistantLandscape,
+    drawDistantLandscape,
+    drawDistantReflection,
+    destroyDistantLandscape,
+} from './distantLandscape.js';
 
 import { drawLake } from './lake.js';
 
@@ -23,9 +23,9 @@ import {
  * Initialize landscape resources.
  */
 export function initLandscape(p) {
-  generateSky(p);
-  generateMountains(p);
-  initWaterRipples(p);
+    generateSky(p);
+    generateDistantLandscape(p);
+    initWaterRipples(p);
 }
 
 /**
@@ -33,9 +33,9 @@ export function initLandscape(p) {
  */
 export function drawLandscape(p) {
     drawSky(p);
-    drawMountains(p);
+    drawDistantLandscape(p);
     drawLake(p);
-    drawMountainReflection(p);
+    drawDistantReflection(p);
     drawWaterRipples(p);
 }
 
@@ -43,15 +43,15 @@ export function drawLandscape(p) {
  * Regenerate landscape resources after resizing.
  */
 export function resizeLandscape(p) {
-  generateSky(p);
-  generateMountains(p);
+    generateSky(p);
+    generateDistantLandscape(p);
 }
 
 /**
  * Release landscape resources.
  */
 export function destroyLandscape() {
-  destroySky();
-  destroyMountains();
-  destroyWaterRipples();
+    destroySky();
+    destroyDistantLandscape();
+    destroyWaterRipples();
 }

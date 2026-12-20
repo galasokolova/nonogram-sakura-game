@@ -1,5 +1,34 @@
 export const landscapeConfig = {
-  horizon: 0.68,
+    horizon: 0.68,
+
+    shoreline: {
+        height: 0.006,
+        roughness: 0.006,
+        frequency: 12,
+        seed: 127,
+
+        groundColor: [130, 145, 145],
+
+        forest: {
+            distant: {
+                count: 420,
+                minHeight: 0.004,
+                maxHeight: 0.015,
+                color: [145, 158, 158],
+                colorVariation: 10,
+                blur: 1.8,
+            },
+
+            near: {
+                count: 320,
+                minHeight: 0.003,
+                maxHeight: 0.010,
+                color: [118, 138, 135],
+                colorVariation: 8,
+                blur: 1.2,
+            },
+        },
+    },
 
     lake: {
         horizonColor: [185, 200, 210],
@@ -18,8 +47,8 @@ export const landscapeConfig = {
         },
 
         ripples: {
-            count: 240,
-            seed: 91,
+            count: 380,
+            seed: 160,
             minWidth: 0.008,
             maxWidth: 0.12,
             speed: 0.8,
