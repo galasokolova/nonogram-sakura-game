@@ -214,3 +214,45 @@ h1 {
     box-shadow: 0 0 55px rgba(205, 19, 193, 0.6);
     color: #fff;
 }
+
+
+/* Application shell */
+
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+.screen {
+  padding: 20px;
+}
+
+.app-subtitle {
+  font-family: 'Night in Tokyo', sans-serif;
+  font-size: 1.5rem;
+  color: #9e2b89;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.menu-buttons .main-button {
+  max-width: 100%;
+}
+
+/* Game screen navigation */
+
+.game-navigation {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.game-navigation .main-button {
+  width: 180px;
+  max-width: 100%;
+}

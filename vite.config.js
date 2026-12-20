@@ -1,7 +1,11 @@
-export default {
+import { defineConfig } from 'vite';
+
+export default defineConfig({
   root: './',
-  publicDir: 'public', // Указывает, что файлы в public — публичные
+  base: './',
+  publicDir: 'public',
+
   server: {
-    open: true, // Автоматически открывает браузер
+    open: true,
   },
-}
+});

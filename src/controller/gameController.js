@@ -1,40 +1,120 @@
-// controller/gameController.js
 import { drawGrid } from '../view/grid.js';
 import { drawHints } from '../view/hints.js';
 import { drawUserBoard } from '../view/board.js';
 import { createUserBoard } from '../model/userBoard.js';
-import { resizeCanvas, ctx, canvas } from '../view/canvas.js';
-import { setupInteraction } from '../controller/interaction.js'; // проверь путь!
+import { initCanvas, resizeCanvas, destroyCanvas } from '../view/canvas.js';
+import { setupInteraction } from './interaction.js';
+import { setupToolbar, resetToolbar } from '../view/toolbar.js';
+import { clearHighlight } from '../view/highlight.js';
+import { closeWinPopup } from '../view/winPopup.js';
+import { resetTool } from '../model/tools.js';
+import { CELL } from '../config/constants.js';
+import { calculateProgress } from '../utils/calculateProgress.js';
+import { checkWin } from '../utils/checkWin.js';
+import { getState, updateState } from '../model/state.js';
 
 let currentLevel = null;
 let userBoard = null;
 
-export function initGame(level) {
-  currentLevel = level;              // сохраняем уровень
-  resizeCanvas(level);
+let cleanupInteraction = null;
+let cleanupToolbar = null;
 
-  userBoard = createUserBoard(level); // создаём один раз
-  drawGrid(level);
-  drawHints(level, userBoard);        // передаём userBoard, чтобы подсказки подсвечивались
-  drawUserBoard(level, userBoard);
+/**
+ * Synchronize puzzle progress with the application state.
+ */
+function syncPuzzleState() {
+  const progress =
+    currentLevel && userBoard ? calculateProgress(currentLevel, userBoard) : 0;
 
-  setupInteraction(level, userBoard); // interaction будет мутировать этот же массив
-}
+  const completed =
+    currentLevel && userBoard ? checkWin(currentLevel, userBoard) : false;
 
-export function reloadBoard() {
-  if (!currentLevel || !userBoard) return;
+  const previous = getState().puzzle;
 
-  // Сбрасываем поле "на месте", чтобы сохранить ссылку на массив
-  for (let r = 0; r < currentLevel.rows; r++) {
-    for (let c = 0; c < currentLevel.cols; c++) {
-      userBoard[r][c] = 0; // CELL.EMPTY, если хочешь — импортируй константу и поставь её
-    }
+  if (previous.progress === progress && previous.completed === completed) {
+    return;
   }
 
-  // Перерисовываем
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  updateState('puzzle', {
+    progress,
+    completed,
+  });
+}
+
+/**
+ * Render the current puzzle.
+ */
+function renderBoard() {
   resizeCanvas(currentLevel);
   drawGrid(currentLevel);
   drawHints(currentLevel, userBoard);
   drawUserBoard(currentLevel, userBoard);
+}
+
+/**
+ * Initialize a new game session.
+ */
+export function initGame(level) {
+  destroyGame();
+
+  initCanvas();
+
+  currentLevel = level;
+  userBoard = createUserBoard(level);
+
+  renderBoard();
+
+  cleanupInteraction = setupInteraction(level, userBoard, syncPuzzleState);
+
+  cleanupToolbar = setupToolbar();
+
+  syncPuzzleState();
+}
+
+/**
+ * Reset the current puzzle.
+ */
+export function reloadBoard() {
+  if (!currentLevel || !userBoard) return;
+
+  cleanupInteraction?.();
+
+  closeWinPopup();
+  clearHighlight();
+  resetToolbar();
+
+  for (const row of userBoard) {
+    row.fill(CELL.EMPTY);
+  }
+
+  renderBoard();
+
+  cleanupInteraction = setupInteraction(
+    currentLevel,
+    userBoard,
+    syncPuzzleState
+  );
+
+  syncPuzzleState();
+}
+
+/**
+ * End the current game session and release its resources.
+ */
+export function destroyGame() {
+  cleanupInteraction?.();
+  cleanupToolbar?.();
+
+  cleanupInteraction = null;
+  cleanupToolbar = null;
+
+  closeWinPopup();
+  clearHighlight();
+  resetTool();
+  destroyCanvas();
+
+  currentLevel = null;
+  userBoard = null;
+
+  syncPuzzleState();
 }
