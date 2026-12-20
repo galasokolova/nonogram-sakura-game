@@ -5,10 +5,19 @@ import {
 } from './sky.js';
 
 import {
-  generateMountains,
-  drawMountains,
-  destroyMountains,
+    generateMountains,
+    drawMountains,
+    drawMountainReflection,
+    destroyMountains,
 } from './mountains.js';
+
+import { drawLake } from './lake.js';
+
+import {
+    initWaterRipples,
+    drawWaterRipples,
+    destroyWaterRipples,
+} from './waterRipples.js';
 
 /**
  * Initialize landscape resources.
@@ -16,14 +25,18 @@ import {
 export function initLandscape(p) {
   generateSky(p);
   generateMountains(p);
+  initWaterRipples(p);
 }
 
 /**
  * Render all landscape layers in the correct order.
  */
 export function drawLandscape(p) {
-  drawSky(p);
-  drawMountains(p);
+    drawSky(p);
+    drawMountains(p);
+    drawLake(p);
+    drawMountainReflection(p);
+    drawWaterRipples(p);
 }
 
 /**
@@ -40,4 +53,5 @@ export function resizeLandscape(p) {
 export function destroyLandscape() {
   destroySky();
   destroyMountains();
+  destroyWaterRipples();
 }
