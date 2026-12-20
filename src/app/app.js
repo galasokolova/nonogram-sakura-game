@@ -5,7 +5,7 @@ import {
 } from '../screens/levelSelection.js';
 import { renderGameScreen } from '../screens/gameScreen.js';
 
-import { getAvailableLevels, importLevel } from '../main/utils/levelLoader.js';
+import { getAvailableLevels, importLevel } from '../utils/levelLoader.js';
 
 import { initGame, destroyGame } from '../controller/gameController.js';
 

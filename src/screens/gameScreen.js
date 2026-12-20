@@ -1,5 +1,5 @@
 import { CELL } from '../config/constants.js';
-import { formatLevelTitle } from '../main/utils/levelLoader.js';
+import { formatLevelTitle } from '../utils/levelLoader.js';
 
 /**
  * Render the game screen.

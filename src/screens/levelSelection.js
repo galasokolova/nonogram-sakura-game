@@ -1,4 +1,4 @@
-import { getAvailableLevels } from '../main/utils/levelLoader.js';
+import { getAvailableLevels } from '../utils/levelLoader.js';
 
 /**
  * Create a reusable menu button.
