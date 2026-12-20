@@ -1,4 +1,10 @@
 import p5 from 'p5';
+import {
+  initLandscape,
+  drawLandscape,
+  resizeLandscape,
+  destroyLandscape,
+} from './landscape/landscape.js';
 
 let natureInstance = null;
 
@@ -19,21 +25,17 @@ export function initNature() {
   const sketch = (p) => {
     p.setup = () => {
       p.createCanvas(p.windowWidth, p.windowHeight);
+      p.noiseSeed(42);
+      initLandscape(p);
     };
 
     p.draw = () => {
-      p.background(220, 235, 230);
-
-      const x = p.width / 2 + p.sin(p.frameCount * 0.02) * 100;
-      const y = p.height / 2;
-
-      p.noStroke();
-      p.fill(220, 130, 160);
-      p.circle(x, y, 80);
+      drawLandscape(p);
     };
 
     p.windowResized = () => {
-      p.resizeCanvas(p.windowWidth, p.windowHeight);
+      p.resizeCanvas(p.windowWidth, p.windowHeight, true);
+      resizeLandscape(p);
     };
   };
 
@@ -47,6 +49,7 @@ export function initNature() {
  */
 export function destroyNature() {
   if (natureInstance) {
+    destroyLandscape();
     natureInstance.remove();
     natureInstance = null;
   }
