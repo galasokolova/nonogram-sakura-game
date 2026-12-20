@@ -15,7 +15,7 @@ import { reloadBoard } from '../controller/gameController.js';
 import { CELL } from '../config/constants.js';
 import { showWinPopup } from '../view/winPopup.js';
 
-export function setupInteraction(level, userBoard) {
+export function setupInteraction(level, userBoard, onBoardChange) {
   const controller = new AbortController();
   const { signal } = controller;
 
@@ -50,43 +50,67 @@ export function setupInteraction(level, userBoard) {
     return false;
   }
 
+  /**
+   * Update a cell and notify the game controller.
+   */
+  function setCell(row, col, value) {
+    const previous = userBoard[row][col];
+
+    if (previous === value) {
+      return;
+    }
+
+    userBoard[row][col] = value;
+
+    if (previous === CELL.FILLED || value === CELL.FILLED) {
+      refreshCrosses(level, userBoard);
+    }
+
+    onBoardChange?.();
+  }
+
   function drawAt(x, y) {
     handleHighlightPointer(level, x, y, canvas);
+
     const { row, col, inside } = getCellFromEvent(x, y);
+
     if (!inside) {
       redraw();
       return;
     }
 
     const tool = getTool();
+
     if (handlePotentialReset(tool)) return;
 
     if (tool === CELL.AUTO_CROSS) return;
 
     if (tool === CELL.EMPTY) {
       if (userBoard[row][col] !== CELL.AUTO_CROSS) {
-        userBoard[row][col] = CELL.EMPTY;
+        setCell(row, col, CELL.EMPTY);
       }
+
       redraw();
       return;
     }
 
-    if (userBoard[row][col] !== tool) {
-      userBoard[row][col] = tool;
-      if (tool === CELL.FILLED) refreshCrosses(level, userBoard);
-    }
+    setCell(row, col, tool);
+
     redraw();
   }
 
   function toggleCell(x, y) {
     handleHighlightPointer(level, x, y, canvas);
+
     const { row, col, inside } = getCellFromEvent(x, y);
+
     if (!inside) {
       redraw();
       return;
     }
 
     const tool = getTool();
+
     if (handlePotentialReset(tool)) return;
 
     if (tool === CELL.AUTO_CROSS) {
@@ -96,14 +120,17 @@ export function setupInteraction(level, userBoard) {
 
     if (tool === CELL.EMPTY) {
       if (userBoard[row][col] !== CELL.AUTO_CROSS) {
-        userBoard[row][col] = CELL.EMPTY;
+        setCell(row, col, CELL.EMPTY);
       }
+
       redraw();
       return;
     }
 
-    userBoard[row][col] = userBoard[row][col] === tool ? CELL.EMPTY : tool;
-    if (tool === CELL.FILLED) refreshCrosses(level, userBoard);
+    const value = userBoard[row][col] === tool ? CELL.EMPTY : tool;
+
+    setCell(row, col, value);
+
     redraw();
   }
 

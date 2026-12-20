@@ -9,12 +9,37 @@ import { clearHighlight } from '../view/highlight.js';
 import { closeWinPopup } from '../view/winPopup.js';
 import { resetTool } from '../model/tools.js';
 import { CELL } from '../config/constants.js';
+import { calculateProgress } from '../utils/calculateProgress.js';
+import { checkWin } from '../utils/checkWin.js';
+import { getState, updateState } from '../model/state.js';
 
 let currentLevel = null;
 let userBoard = null;
 
 let cleanupInteraction = null;
 let cleanupToolbar = null;
+
+/**
+ * Synchronize puzzle progress with the application state.
+ */
+function syncPuzzleState() {
+  const progress =
+    currentLevel && userBoard ? calculateProgress(currentLevel, userBoard) : 0;
+
+  const completed =
+    currentLevel && userBoard ? checkWin(currentLevel, userBoard) : false;
+
+  const previous = getState().puzzle;
+
+  if (previous.progress === progress && previous.completed === completed) {
+    return;
+  }
+
+  updateState('puzzle', {
+    progress,
+    completed,
+  });
+}
 
 /**
  * Render the current puzzle.
@@ -39,8 +64,11 @@ export function initGame(level) {
 
   renderBoard();
 
-  cleanupInteraction = setupInteraction(level, userBoard);
+  cleanupInteraction = setupInteraction(level, userBoard, syncPuzzleState);
+
   cleanupToolbar = setupToolbar();
+
+  syncPuzzleState();
 }
 
 /**
@@ -61,7 +89,13 @@ export function reloadBoard() {
 
   renderBoard();
 
-  cleanupInteraction = setupInteraction(currentLevel, userBoard);
+  cleanupInteraction = setupInteraction(
+    currentLevel,
+    userBoard,
+    syncPuzzleState
+  );
+
+  syncPuzzleState();
 }
 
 /**
@@ -81,4 +115,6 @@ export function destroyGame() {
 
   currentLevel = null;
   userBoard = null;
+
+  syncPuzzleState();
 }
