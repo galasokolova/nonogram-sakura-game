@@ -1,4 +1,10 @@
-import { SEASONS, SEASON_COUNT } from './seasonConfig.js';
+import {
+  SEASONS,
+  SEASON_COUNT,
+  SEASON_PALETTES,
+} from './seasonConfig.js';
+
+import { interpolateValues } from './interpolation.js';
 
 /**
  * Normalize time to the range [0, 1).
@@ -27,4 +33,22 @@ export function getSeasonState(time) {
     nextSeason: SEASONS[nextIndex],
     blend: position - currentIndex,
   };
+}
+
+/**
+ * Calculate the interpolated landscape palette
+ * for the current time.
+ */
+export function getSeasonPalette(time) {
+  const {
+    currentSeason,
+    nextSeason,
+    blend,
+  } = getSeasonState(time);
+
+  return interpolateValues(
+    SEASON_PALETTES[currentSeason],
+    SEASON_PALETTES[nextSeason],
+    blend
+  );
 }
