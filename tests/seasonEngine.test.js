@@ -94,17 +94,13 @@ test('Blend remains within the valid range', () => {
   }
 });
 
-
 // Seasonal palette interpolation
 
 test('Season boundaries return the original palettes', () => {
   SEASONS.forEach((season, index) => {
     const time = index / SEASONS.length;
 
-    assert.deepEqual(
-      getSeasonPalette(time),
-      SEASON_PALETTES[season]
-    );
+    assert.deepEqual(getSeasonPalette(time), SEASON_PALETTES[season]);
   });
 });
 
@@ -120,8 +116,14 @@ test('Winter transitions smoothly into spring', () => {
 
   assert.deepEqual(palette.sky.topColor, [145, 175, 198]);
 
+  const expectedCoverage =
+    (SEASON_PALETTES.winter.mountain.snow.coverage +
+     SEASON_PALETTES.spring.mountain.snow.coverage) / 2;
+
   assert.ok(
-    Math.abs(palette.mountain.snow.coverage - 0.55) < 1e-10
+      Math.abs(
+          palette.mountain.snow.coverage - expectedCoverage
+      ) < 1e-10
   );
 });
 
@@ -130,10 +132,7 @@ test('A complete annual cycle restores the spring palette', () => {
 });
 
 test('Seasonal palettes support backward time movement', () => {
-  assert.deepEqual(
-    getSeasonPalette(-0.125),
-    getSeasonPalette(0.875)
-  );
+  assert.deepEqual(getSeasonPalette(-0.125), getSeasonPalette(0.875));
 });
 
 test('Snow coverage remains within the valid range', () => {

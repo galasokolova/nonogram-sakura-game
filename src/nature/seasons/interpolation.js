@@ -29,11 +29,7 @@ export function interpolateValues(start, end, amount) {
   const result = {};
 
   for (const key of Object.keys(start)) {
-    result[key] = interpolateValues(
-      start[key],
-      end[key],
-      amount
-    );
+    result[key] = interpolateValues(start[key], end[key], amount);
   }
 
   return result;

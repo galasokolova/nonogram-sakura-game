@@ -7,19 +7,12 @@ import {
   destroyLandscape,
 } from './landscape/landscape.js';
 
-import {
-  getState,
-  subscribe,
-} from '../model/state.js';
-
-import { getSeasonPalette } from './seasons/seasonEngine.js';
+import { getState, subscribe } from '../model/state.js';
+import { getSeasonState } from './seasons/seasonEngine.js';
 
 let natureInstance = null;
 let unsubscribeFromState = null;
 
-/**
- * Initialize the persistent nature environment.
- */
 export function initNature() {
   if (natureInstance) {
     return natureInstance;
@@ -32,7 +25,7 @@ export function initNature() {
   }
 
   let currentTime = getState().nature.time;
-  let currentPalette = getSeasonPalette(currentTime);
+  let seasonState = getSeasonState(currentTime);
 
   unsubscribeFromState = subscribe((state, group) => {
     if (group !== 'nature') {
@@ -45,7 +38,7 @@ export function initNature() {
       return;
     }
 
-    currentPalette = getSeasonPalette(nextTime);
+    seasonState = getSeasonState(nextTime);
     currentTime = nextTime;
   });
 
@@ -54,17 +47,17 @@ export function initNature() {
       p.createCanvas(p.windowWidth, p.windowHeight);
       p.noiseSeed(42);
 
-      initLandscape(p, currentPalette);
+      initLandscape(p);
     };
 
     p.draw = () => {
-      drawLandscape(p, currentPalette);
+      drawLandscape(p, seasonState);
     };
 
     p.windowResized = () => {
       p.resizeCanvas(p.windowWidth, p.windowHeight, true);
 
-      resizeLandscape(p, currentPalette);
+      resizeLandscape(p);
     };
   };
 
@@ -73,9 +66,6 @@ export function initNature() {
   return natureInstance;
 }
 
-/**
- * Remove the nature environment and release its resources.
- */
 export function destroyNature() {
   if (unsubscribeFromState) {
     unsubscribeFromState();
@@ -84,6 +74,7 @@ export function destroyNature() {
 
   if (natureInstance) {
     destroyLandscape();
+
     natureInstance.remove();
     natureInstance = null;
   }

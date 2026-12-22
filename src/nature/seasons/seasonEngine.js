@@ -1,8 +1,4 @@
-import {
-  SEASONS,
-  SEASON_COUNT,
-  SEASON_PALETTES,
-} from './seasonConfig.js';
+import { SEASONS, SEASON_COUNT, SEASON_PALETTES } from './seasonConfig.js';
 
 import { interpolateValues } from './interpolation.js';
 
@@ -40,11 +36,7 @@ export function getSeasonState(time) {
  * for the current time.
  */
 export function getSeasonPalette(time) {
-  const {
-    currentSeason,
-    nextSeason,
-    blend,
-  } = getSeasonState(time);
+  const { currentSeason, nextSeason, blend } = getSeasonState(time);
 
   return interpolateValues(
     SEASON_PALETTES[currentSeason],

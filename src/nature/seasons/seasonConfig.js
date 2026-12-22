@@ -1,12 +1,7 @@
 /**
  * Ordered seasonal cycle.
  */
-export const SEASONS = Object.freeze([
-  'spring',
-  'summer',
-  'autumn',
-  'winter',
-]);
+export const SEASONS = Object.freeze(['spring', 'summer', 'autumn', 'winter']);
 
 export const SEASON_COUNT = SEASONS.length;
 
@@ -26,14 +21,19 @@ export const SEASON_PALETTES = {
       shadowColor: [95, 110, 140],
 
       snow: {
-        coverage: 0.40,
+        coverage: 0.4,
         lightColor: [250, 245, 240],
         shadowColor: [185, 198, 218],
+        streakDensity: 0.45,
+        streakLength: 0.6,
+        streakWidth: 1.8,
+        streakOpacity: 0.65,
       },
 
       ridges: {
         lightColor: [220, 225, 235],
         shadowColor: [45, 60, 85],
+        opacityMultiplier: 1,
       },
     },
 
@@ -57,6 +57,9 @@ export const SEASON_PALETTES = {
         near: {
           color: [118, 138, 135],
         },
+        firstLine: {
+          color: [21, 43, 33],
+        },
       },
     },
   },
@@ -76,11 +79,16 @@ export const SEASON_PALETTES = {
         coverage: 0,
         lightColor: [250, 250, 245],
         shadowColor: [180, 200, 220],
+        streakDensity: 0,
+        streakLength: 0,
+        streakWidth: 1.0,
+        streakOpacity: 0,
       },
 
       ridges: {
         lightColor: [190, 210, 225],
         shadowColor: [35, 55, 75],
+        opacityMultiplier: 1,
       },
     },
 
@@ -104,6 +112,9 @@ export const SEASON_PALETTES = {
         near: {
           color: [65, 110, 75],
         },
+        firstLine: {
+          color: [25, 65, 35],
+        },
       },
     },
   },
@@ -120,14 +131,19 @@ export const SEASON_PALETTES = {
       shadowColor: [105, 95, 110],
 
       snow: {
-        coverage: 0.20,
+        coverage: 0.2,
         lightColor: [255, 240, 220],
         shadowColor: [195, 185, 185],
+        streakDensity: 0.2,
+        streakLength: 0.35,
+        streakWidth: 1.4,
+        streakOpacity: 0.45,
       },
 
       ridges: {
         lightColor: [225, 205, 190],
         shadowColor: [75, 60, 70],
+        opacityMultiplier: 1,
       },
     },
 
@@ -151,6 +167,9 @@ export const SEASON_PALETTES = {
         near: {
           color: [145, 105, 75],
         },
+        firstLine: {
+          color: [95, 55, 30],
+        },
       },
     },
   },
@@ -162,19 +181,25 @@ export const SEASON_PALETTES = {
     },
 
     mountain: {
-      color: [137, 153, 176],
-      lightColor: [195, 210, 225],
-      shadowColor: [95, 115, 145],
+      color: [231, 229, 226],
+      lightColor: [255, 250, 242],
+      shadowColor: [143, 169, 200],
 
       snow: {
-        coverage: 0.70,
-        lightColor: [245, 248, 255],
-        shadowColor: [185, 205, 230],
+        coverage: 0.95,
+        lightColor: [255, 250, 242],
+        shadowColor: [196, 210, 227],
+
+        streakDensity: 0,
+        streakLength: 0.95,
+        streakWidth: 3,
+        streakOpacity: 0.5,
       },
 
       ridges: {
-        lightColor: [225, 235, 250],
-        shadowColor: [65, 80, 110],
+        lightColor: [250, 247, 242],
+        shadowColor: [125, 153, 186],
+        opacityMultiplier: 3,
       },
     },
 
@@ -189,14 +214,19 @@ export const SEASON_PALETTES = {
     },
 
     shoreline: {
-      groundColor: [175, 185, 190],
+      groundColor: [233, 237, 242],
 
       forest: {
         distant: {
-          color: [150, 165, 170],
+          color: [196, 206, 218],
         },
+
         near: {
-          color: [115, 130, 135],
+          color: [164, 178, 194],
+        },
+
+        firstLine: {
+          color: [124, 139, 155],
         },
       },
     },

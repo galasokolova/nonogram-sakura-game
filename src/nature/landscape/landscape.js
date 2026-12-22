@@ -1,17 +1,8 @@
 import {
-  generateSky,
-  drawSky,
-  destroySky,
-} from './sky.js';
-
-import {
-  generateDistantLandscape,
-  drawDistantLandscape,
-  drawDistantReflection,
-  destroyDistantLandscape,
-} from './distantLandscape.js';
-
-import { drawLake } from './lake.js';
+  initLandscapeCache,
+  getCachedLandscape,
+  destroyLandscapeCache,
+} from './landscapeCache.js';
 
 import {
   initWaterRipples,
@@ -19,39 +10,48 @@ import {
   destroyWaterRipples,
 } from './waterRipples.js';
 
+import { drawReflection } from './reflection.js';
+
 /**
- * Initialize landscape resources.
+ * Initialize the seasonal landscape and dynamic water.
  */
-export function initLandscape(p, palette) {
-  generateSky(p, palette.sky);
-  generateDistantLandscape(p);
+export function initLandscape(p) {
+  console.time('Seasonal cache initialization');
+
+  initLandscapeCache(p);
+
+  console.timeEnd('Seasonal cache initialization');
+
   initWaterRipples(p);
 }
 
 /**
- * Render all landscape layers in the correct order.
+ * Render the cached landscape and dynamic water effects.
  */
-export function drawLandscape(p, palette) {
-  drawSky(p, palette.sky);
-  drawDistantLandscape(p);
-  drawLake(p);
-  drawDistantReflection(p);
+export function drawLandscape(p, seasonState) {
+  const landscape = getCachedLandscape(seasonState.currentSeason);
+
+  // Render the static seasonal background.
+  p.image(landscape.background, 0, 0);
+
+  // Render the animated mountain and forest reflection.
+  drawReflection(p, landscape.distant);
+
+  // Render animated water ripples.
   drawWaterRipples(p);
 }
 
 /**
- * Regenerate landscape resources after resizing.
+ * Regenerate the seasonal cache after resizing.
  */
-export function resizeLandscape(p, palette) {
-  generateSky(p, palette.sky);
-  generateDistantLandscape(p);
+export function resizeLandscape(p) {
+  initLandscapeCache(p);
 }
 
 /**
  * Release landscape resources.
  */
 export function destroyLandscape() {
-  destroySky();
-  destroyDistantLandscape();
+  destroyLandscapeCache();
   destroyWaterRipples();
 }
