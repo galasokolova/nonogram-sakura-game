@@ -1,7 +1,11 @@
 import { ctx } from './canvas.js';
 import { getCellSize } from './grid.js';
 import { getHintStyle, applyHintTextStyle } from '../utils/hintStyle.js';
-import { getMaxHintLength, getColumns, getHintFromLine } from '../utils/hintCalc.js';
+import {
+  getMaxHintLength,
+  getColumns,
+  getHintFromLine,
+} from '../utils/hintCalc.js';
 import { fillCell, strokeCell, drawHintNumber } from './hintPrimitives.js';
 
 export function drawHints(level, userBoard = null) {
@@ -15,13 +19,48 @@ export function drawHints(level, userBoard = null) {
 
   // corner square
   fillCell(ctx, 0, 0, gridOffsetX, gridOffsetY, STYLE.backgroundColor);
-  strokeCell(ctx, 0, 0, gridOffsetX, gridOffsetY, STYLE.cornerStrokeColor, STYLE.lineWidth);
+  strokeCell(
+    ctx,
+    0,
+    0,
+    gridOffsetX,
+    gridOffsetY,
+    STYLE.cornerStrokeColor,
+    STYLE.lineWidth
+  );
 
-  drawColHints(level, STYLE, cellWidth, cellHeight, gridOffsetX, gridOffsetY, maxColHints, userBoard);
-  drawRowHints(level, STYLE, cellWidth, cellHeight, gridOffsetX, gridOffsetY, maxRowHints, userBoard);
+  drawColHints(
+    level,
+    STYLE,
+    cellWidth,
+    cellHeight,
+    gridOffsetX,
+    gridOffsetY,
+    maxColHints,
+    userBoard
+  );
+  drawRowHints(
+    level,
+    STYLE,
+    cellWidth,
+    cellHeight,
+    gridOffsetX,
+    gridOffsetY,
+    maxRowHints,
+    userBoard
+  );
 }
 
-function drawColHints(level, STYLE, cellW, cellH, offX, offY, maxColHints, userBoard) {
+function drawColHints(
+  level,
+  STYLE,
+  cellW,
+  cellH,
+  offX,
+  offY,
+  maxColHints,
+  userBoard
+) {
   const cols = userBoard ? getColumns(userBoard) : null;
 
   level.colHints.forEach((hintsForCol, colIndex) => {
@@ -41,15 +80,29 @@ function drawColHints(level, STYLE, cellW, cellH, offX, offY, maxColHints, userB
         const textX = x + cellW / 2;
         const textY = y + cellH / 2;
 
-        drawHintNumber(ctx, hint, textX, textY, solved ? STYLE.solvedColor : null, (color) =>
-          applyHintTextStyle(ctx, STYLE, color)
+        drawHintNumber(
+          ctx,
+          hint,
+          textX,
+          textY,
+          solved ? STYLE.solvedColor : null,
+          (color) => applyHintTextStyle(ctx, STYLE, color)
         );
       }
     }
   });
 }
 
-function drawRowHints(level, STYLE, cellW, cellH, offX, offY, maxRowHints, userBoard) {
+function drawRowHints(
+  level,
+  STYLE,
+  cellW,
+  cellH,
+  offX,
+  offY,
+  maxRowHints,
+  userBoard
+) {
   level.rowHints.forEach((hintsForRow, rowIndex) => {
     const userHints = userBoard ? getHintFromLine(userBoard[rowIndex]) : [];
 
@@ -67,8 +120,13 @@ function drawRowHints(level, STYLE, cellW, cellH, offX, offY, maxRowHints, userB
         const textX = x + cellW / 2;
         const textY = y + cellH / 2;
 
-        drawHintNumber(ctx, hint, textX, textY, solved ? STYLE.solvedColor : null, (color) =>
-          applyHintTextStyle(ctx, STYLE, color)
+        drawHintNumber(
+          ctx,
+          hint,
+          textX,
+          textY,
+          solved ? STYLE.solvedColor : null,
+          (color) => applyHintTextStyle(ctx, STYLE, color)
         );
       }
     }
@@ -80,4 +138,3 @@ export function arraysEqual(a, b) {
   for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
   return true;
 }
-

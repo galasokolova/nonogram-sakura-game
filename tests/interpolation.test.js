@@ -55,10 +55,7 @@ test('RGB channels are interpolated independently', () => {
 });
 
 test('Interpolated RGB channels are rounded', () => {
-  assert.deepEqual(
-    lerpColor([0, 0, 0], [255, 255, 255], 0.5),
-    [128, 128, 128]
-  );
+  assert.deepEqual(lerpColor([0, 0, 0], [255, 255, 255], 0.5), [128, 128, 128]);
 });
 
 test('Color interpolation does not modify input arrays', () => {

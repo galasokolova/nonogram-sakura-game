@@ -1,6 +1,6 @@
 // utils/autofill.js
-import { CELL } from "../config/constants.js";
-import { getColumns, getHintFromLine } from "./hintCalc.js"; // всё из одного места
+import { CELL } from '../config/constants.js';
+import { getColumns, getHintFromLine } from './hintCalc.js'; // всё из одного места
 
 function arraysEqual(a, b) {
   if (a === b) return true;
