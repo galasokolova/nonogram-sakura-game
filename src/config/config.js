@@ -5,13 +5,13 @@ export const config = {
   screenPaddingY: 180,
   minCellSize: 10,
 
-  gridColor: "#666",
+  gridColor: '#666',
   thickLine: 2,
   thinLine: 1,
 
   cellPadding: 1,
   cellBorderAdjust: 2,
-  colorFilled: "#000",
+  colorFilled: '#000',
 
   highlight: {
     row: 'rgba(0,0,0,0.06)',
@@ -25,7 +25,7 @@ export const config = {
     borderColor: '#CCCCCC',
     solvedColor: '#aaaaaa',
     cornerStrokeColor: '#ffffffff',
-    lineWidth: 1
+    lineWidth: 1,
   },
 
   cross: {
@@ -44,7 +44,7 @@ export const config = {
     radiusRatio: 1 / 6, // radius relative to the cell size
   },
 
-   winPopup: {
+  winPopup: {
     cellSize: 20,
     filledColor: '#000',
     overlayColor: 'rgba(0,0,0,0.6)',
@@ -63,6 +63,6 @@ export const config = {
       borderRadius: '8px',
       padding: '8px 16px',
       cursor: 'pointer',
-    }
-  }
+    },
+  },
 };

@@ -17,33 +17,30 @@ export function drawHighlights(level) {
   const { width: cw, height: ch } = getCellSize(level);
   const { x: offX, y: offY } = getGridOffsets(level, cw, ch);
 
-  const gridW  = level.cols * cw;
-  const gridH  = level.rows * ch;
+  const gridW = level.cols * cw;
+  const gridH = level.rows * ch;
 
   // Подсветка строки: от самого левого края (включая подсказки) до конца сетки
   if (highlight.row !== null) {
     ctx.save();
-    ctx.fillStyle = (config.highlight && config.highlight.row) || 'rgba(0,0,0,0.06)';
+    ctx.fillStyle =
+      (config.highlight && config.highlight.row) || 'rgba(0,0,0,0.06)';
     const y = offY + highlight.row * ch;
-    ctx.fillRect(
-      0,           
-      y,
-      offX + gridW, 
-      ch
-    );
+    ctx.fillRect(0, y, offX + gridW, ch);
     ctx.restore();
   }
 
   // Подсветка колонки: от самого верха (включая подсказки) до низа сетки
   if (highlight.col !== null) {
     ctx.save();
-    ctx.fillStyle = (config.highlight && config.highlight.col) || 'rgba(0,0,0,0.06)';
+    ctx.fillStyle =
+      (config.highlight && config.highlight.col) || 'rgba(0,0,0,0.06)';
     const x = offX + highlight.col * cw;
     ctx.fillRect(
       x,
-      0,            
+      0,
       cw,
-      offY + gridH  // высота подсказок сверху + высота сетки
+      offY + gridH // высота подсказок сверху + высота сетки
     );
     ctx.restore();
   }
@@ -62,15 +59,15 @@ export function handleHighlightPointer(level, clientX, clientY) {
   const { width: cw, height: ch } = getCellSize(level);
   const { x: offX, y: offY } = getGridOffsets(level, cw, ch);
 
-  const gridW  = level.cols * cw;
-  const gridH  = level.rows * ch;
+  const gridW = level.cols * cw;
+  const gridH = level.rows * ch;
 
   let nextRow = null;
   let nextCol = null;
 
-  const inRowBand = y >= offY && y < offY + gridH;   // вертикально на уровне строк
-  const inColBand = x >= offX && x < offX + gridW;   // горизонтально на уровне колонок
-  const inGrid    = inRowBand && inColBand;
+  const inRowBand = y >= offY && y < offY + gridH; // вертикально на уровне строк
+  const inColBand = x >= offX && x < offX + gridW; // горизонтально на уровне колонок
+  const inGrid = inRowBand && inColBand;
 
   if (inGrid) {
     // Наводка на саму сетку

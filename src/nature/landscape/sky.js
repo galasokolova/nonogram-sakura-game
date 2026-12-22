@@ -1,38 +1,64 @@
 let skyBuffer = null;
+let cachedSkyKey = null;
+
+/**
+ * Draw the sky gradient into the provided graphics buffer.
+ */
+export function renderSky(p, g, palette) {
+  const topColor = p.color(...palette.topColor);
+  const bottomColor = p.color(...palette.bottomColor);
+
+  g.push();
+  g.noStroke();
+
+  for (let y = 0; y < g.height; y++) {
+    const amount = p.map(y, 0, g.height, 0, 1);
+    const color = p.lerpColor(topColor, bottomColor, amount);
+
+    g.fill(color);
+    g.rect(0, y, g.width, 1);
+  }
+
+  g.pop();
+}
+
+/**
+ * Create a cache key from sky dimensions and colors.
+ */
+function getSkyKey(p, palette) {
+  return [p.width, p.height, ...palette.topColor, ...palette.bottomColor].join(
+    ','
+  );
+}
 
 /**
  * Generate the sky gradient in an offscreen graphics buffer.
  */
-export function generateSky(p) {
+export function generateSky(p, palette) {
+  const skyKey = getSkyKey(p, palette);
+
+  if (skyBuffer && cachedSkyKey === skyKey) {
+    return;
+  }
+
   if (!skyBuffer) {
     skyBuffer = p.createGraphics(p.width, p.height);
-  } else {
+  } else if (skyBuffer.width !== p.width || skyBuffer.height !== p.height) {
     skyBuffer.resizeCanvas(p.width, p.height);
   }
 
   skyBuffer.clear();
 
-  const topColor = p.color(135, 175, 200);
-  const bottomColor = p.color(250, 225, 210);
+  renderSky(p, skyBuffer, palette);
 
-  skyBuffer.noStroke();
-
-  for (let y = 0; y < skyBuffer.height; y++) {
-    const amount = p.map(y, 0, skyBuffer.height, 0, 1);
-    const color = p.lerpColor(topColor, bottomColor, amount);
-
-    skyBuffer.fill(color);
-    skyBuffer.rect(0, y, skyBuffer.width, 1);
-  }
+  cachedSkyKey = skyKey;
 }
 
 /**
  * Draw the cached sky gradient.
  */
-export function drawSky(p) {
-  if (!skyBuffer) {
-    generateSky(p);
-  }
+export function drawSky(p, palette) {
+  generateSky(p, palette);
 
   p.image(skyBuffer, 0, 0);
 }
@@ -45,4 +71,6 @@ export function destroySky() {
     skyBuffer.remove();
     skyBuffer = null;
   }
+
+  cachedSkyKey = null;
 }

@@ -31,6 +31,6 @@ export function getCellRect(level, row, col) {
     x: offX + col * cellW,
     y: offY + row * cellH,
     w: cellW,
-    h: cellH
+    h: cellH,
   };
 }

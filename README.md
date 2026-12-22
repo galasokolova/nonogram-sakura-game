@@ -6,6 +6,7 @@ Nonograms (also known as Japanese Crosswords or Picross) are logic puzzles where
 ---
 
 ## 🚀 Features
+
 - Grid rendering with numeric hints.
 - Interactive controls (mouse and touch):
   - Fill cells,
@@ -33,9 +34,6 @@ To build the game:
 ```bash
 npm run dev
 ```
-
-
-
 
 ⬛ — Fill cell.
 
