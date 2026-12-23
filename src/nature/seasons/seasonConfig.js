@@ -14,6 +14,9 @@ export const SEASON_PALETTES = {
         snow: {
           coverage: 0,
         },
+        blossom: {
+          coverage: 1,
+        },
       },
       sky: {
         topColor: [135, 175, 200],
@@ -72,6 +75,9 @@ export const SEASON_PALETTES = {
   summer: {
     sakura: {
       snow: {
+        coverage: 0,
+      },
+      blossom: {
         coverage: 0,
       },
     },
@@ -134,6 +140,9 @@ export const SEASON_PALETTES = {
       snow: {
         coverage: 0,
       },
+      blossom: {
+        coverage: 0,
+      },
     },
     sky: {
       topColor: [190, 161, 140],
@@ -193,6 +202,9 @@ export const SEASON_PALETTES = {
     sakura: {
       snow: {
         coverage: 1,
+      },
+      blossom: {
+        coverage: 0,
       },
     },
     sky: {

@@ -14,6 +14,18 @@ function createParent() {
   return new Branch(sakuraConfig.mainBranches[0]);
 }
 
+function generateTreeWithFineBranches(enabled) {
+  const previousValue = sakuraConfig.fineBranches.enabled;
+
+  try {
+    sakuraConfig.fineBranches.enabled = enabled;
+
+    return generateTreeGeometry();
+  } finally {
+    sakuraConfig.fineBranches.enabled = previousValue;
+  }
+}
+
 test('Continuation starts at the parent endpoint', () => {
   const parent = createParent();
   const child = createContinuation(parent);
@@ -122,7 +134,7 @@ test('Recursive tree respects the maximum branch count', () => {
 
   maximumCount *= sakuraConfig.mainBranches.length;
 
-  const branches = generateTreeGeometry();
+  const branches = generateTreeWithFineBranches(false);
 
   assert.ok(branches.length <= maximumCount);
 });
@@ -154,4 +166,80 @@ test('Recursive tree contains thin branches', () => {
   const branches = generateTreeGeometry();
 
   assert.ok(branches.some((branch) => branch.startWidth < 0.002));
+});
+
+test('Fine branch generation increases the branch count', () => {
+  const original = generateTreeWithFineBranches(false);
+  const expanded = generateTreeWithFineBranches(true);
+
+  assert.ok(expanded.length > original.length);
+});
+
+test('Fine branches preserve the original tree geometry', () => {
+  const original = generateTreeWithFineBranches(false);
+  const expanded = generateTreeWithFineBranches(true);
+
+  assert.deepEqual(
+    expanded.slice(0, original.length),
+    original
+  );
+});
+
+test('Fine branch count respects the configured limit', () => {
+  const original = generateTreeWithFineBranches(false);
+  const expanded = generateTreeWithFineBranches(true);
+
+  const additionalCount = expanded.length - original.length;
+
+  const maximumAdditionalCount =
+    original.length * sakuraConfig.fineBranches.count;
+
+  assert.ok(additionalCount <= maximumAdditionalCount);
+});
+
+test('Fine branches have unique identifiers', () => {
+  const branches = generateTreeWithFineBranches(true);
+  const ids = branches.map((branch) => branch.id);
+
+  assert.equal(new Set(ids).size, branches.length);
+});
+
+test('Fine branch generation is deterministic', () => {
+  assert.deepEqual(
+    generateTreeWithFineBranches(true),
+    generateTreeWithFineBranches(true)
+  );
+});
+
+test('Disabling fine branches restores the original tree', () => {
+  const original = generateTreeWithFineBranches(false);
+
+  generateTreeWithFineBranches(true);
+
+  const restored = generateTreeWithFineBranches(false);
+
+  assert.deepEqual(restored, original);
+});
+
+test('Fine branches are thinner than their parent branches', () => {
+  const original = generateTreeWithFineBranches(false);
+  const expanded = generateTreeWithFineBranches(true);
+
+  const parents = new Map(
+    original.map((branch) => [branch.id, branch])
+  );
+
+  const fineBranches = expanded.slice(original.length);
+
+  assert.ok(fineBranches.length > 0);
+
+  for (const branch of fineBranches) {
+    const parentId = branch.id.replace(/-side-fine-\d+$/, '');
+    const parent = parents.get(parentId);
+
+    assert.ok(parent);
+    assert.ok(branch.startWidth < parent.startWidth);
+    assert.ok(branch.endWidth < branch.startWidth);
+    assert.ok(branch.endWidth > 0);
+  }
 });
