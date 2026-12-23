@@ -118,12 +118,11 @@ test('Winter transitions smoothly into spring', () => {
 
   const expectedCoverage =
     (SEASON_PALETTES.winter.mountain.snow.coverage +
-     SEASON_PALETTES.spring.mountain.snow.coverage) / 2;
+      SEASON_PALETTES.spring.mountain.snow.coverage) /
+    2;
 
   assert.ok(
-      Math.abs(
-          palette.mountain.snow.coverage - expectedCoverage
-      ) < 1e-10
+    Math.abs(palette.mountain.snow.coverage - expectedCoverage) < 1e-10
   );
 });
 

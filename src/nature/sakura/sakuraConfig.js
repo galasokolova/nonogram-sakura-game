@@ -3,33 +3,63 @@ export const sakuraConfig = {
 
   barkColor: [43, 40, 37],
 
+  branching: {
+    sideBranchCount: 2,
+
+    sideBranchMinPosition: 0.1,
+    sideBranchMaxPosition: 0.85,
+
+    sideBranchMinLengthRatio: 0.65,
+    sideBranchMaxLengthRatio: 1.25,
+
+    sideBranchWidthRatio: 0.45,
+    sideBranchEndWidthRatio: 0.8,
+    continuationLengthRatio: 2.2,
+    continuationWidthRatio: 0.6,
+    continuationEndWidthRatio: 0.85,
+
+    upwardProbability: 0.7,
+
+    minGrowthAngle: 10,
+    maxGrowthAngle: 45,
+
+    continuationBend: 0.25,
+
+    maxDepth: 4,
+
+    minBranchWidth: 0.0007,
+    minBranchLength: 0.015,
+
+    recursiveLengthRatio: 0.72,
+  },
+
   mainBranches: [
     {
       id: 'upper',
       start: { x: -0.05, y: 0.16 },
-      control1: { x: 0.02, y: 0.08 },
-      control2: { x: 0.1, y: 0.02 },
-      end: { x: 0.18, y: 0.04 },
-      startWidth: 0.032,
-      endWidth: 0.028,
+      control1: { x: -0.01, y: 0.13 },
+      control2: { x: 0.035, y: 0.09 },
+      end: { x: 0.07, y: 0.08 },
+      startWidth: 0.015,
+      endWidth: 0.013,
     },
     {
       id: 'left',
       start: { x: -0.04, y: 0.43 },
-      control1: { x: 0.01, y: 0.37 },
-      control2: { x: 0.04, y: 0.35 },
-      end: { x: 0.08, y: 0.36 },
-      startWidth: 0.024,
-      endWidth: 0.021,
+      control1: { x: -0.01, y: 0.41 },
+      control2: { x: 0.015, y: 0.39 },
+      end: { x: 0.035, y: 0.38 },
+      startWidth: 0.012,
+      endWidth: 0.01,
     },
     {
-      id: 'lower',
-      start: { x: -0.05, y: 0.94 },
-      control1: { x: 0.01, y: 0.86 },
-      control2: { x: 0.07, y: 0.81 },
-      end: { x: 0.12, y: 0.82 },
-      startWidth: 0.028,
-      endWidth: 0.024,
+      id: 'upper-right',
+      start: { x: 1.05, y: -0.02 },
+      control1: { x: 1.015, y: 0.005 },
+      control2: { x: 0.975, y: 0.035 },
+      end: { x: 0.94, y: 0.05 },
+      startWidth: 0.015,
+      endWidth: 0.013,
     },
   ],
 };
