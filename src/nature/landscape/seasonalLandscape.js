@@ -33,7 +33,6 @@ export function generateSeasonalLandscape(
 
   drawMountains(p, distant, palette.mountain);
 
-  // Temporarily disabled for performance diagnostics.
   drawShoreline(p, distant, palette.shoreline);
 
   renderSky(p, background, palette.sky);

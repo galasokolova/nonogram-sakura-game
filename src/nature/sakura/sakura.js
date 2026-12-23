@@ -1,30 +1,54 @@
 import { generateTreeGeometry } from './treeGeometry.js';
-import { drawTree } from './treeRenderer.js';
+import { generateTreeBarkDetails } from './barkDetails.js';
+
+import { initTreeCache, getCachedTree, destroyTreeCache } from './treeCache.js';
 
 let geometry = [];
+let barkDetails = [];
 
 /**
- * Initialize the Sakura tree geometry.
+ * Initialize the Sakura geometry and graphics cache.
  */
-export function initSakura() {
+export function initSakura(p) {
   const branches = generateTreeGeometry();
 
   geometry = branches.map((branch) => ({
     branch,
     points: branch.samplePoints(),
   }));
+
+  barkDetails = generateTreeBarkDetails(branches);
+
+  initTreeCache(p, geometry, barkDetails);
 }
 
 /**
- * Render the Sakura tree.
+ * Render the cached Sakura tree.
  */
 export function drawSakura(p) {
-  drawTree(p, geometry);
+  const treeBuffer = getCachedTree();
+
+  if (treeBuffer) {
+    p.push();
+    p.imageMode(p.CORNER);
+    p.image(treeBuffer, 0, 0);
+    p.pop();
+  }
 }
 
 /**
- * Release the Sakura tree geometry.
+ * Rebuild the graphics cache after resizing.
+ */
+export function resizeSakura(p) {
+  initTreeCache(p, geometry, barkDetails);
+}
+
+/**
+ * Release Sakura geometry and graphics resources.
  */
 export function destroySakura() {
+  destroyTreeCache();
+
   geometry = [];
+  barkDetails = [];
 }

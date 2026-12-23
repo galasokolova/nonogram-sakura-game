@@ -16,12 +16,8 @@ import { drawReflection } from './reflection.js';
  * Initialize the seasonal landscape and dynamic water.
  */
 export function initLandscape(p) {
-  console.time('Seasonal cache initialization');
 
   initLandscapeCache(p);
-
-  console.timeEnd('Seasonal cache initialization');
-
   initWaterRipples(p);
 }
 

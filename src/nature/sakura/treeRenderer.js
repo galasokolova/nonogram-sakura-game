@@ -1,45 +1,41 @@
-import { sakuraConfig } from './sakuraConfig.js';
+import { drawBarkSegment } from './barkLighting.js';
 
-/**
- * Render a branch using sampled curve segments.
- */
-function drawBranch(p, branch, points) {
-  const scale = Math.min(p.width, p.height);
+function drawBranch(p, g, branch, points) {
   const segments = points.length - 1;
-
-  p.stroke(...sakuraConfig.barkColor);
 
   for (let i = 0; i < segments; i++) {
     const t = (i + 0.5) / segments;
-
-    const width = p.lerp(branch.startWidth, branch.endWidth, t);
+    const width = p.lerp(
+      branch.startWidth,
+      branch.endWidth,
+      t
+    );
 
     const start = points[i];
     const end = points[i + 1];
 
-    p.strokeWeight(width * scale);
+    const pixelStart = {
+      x: start.x * g.width,
+      y: start.y * g.height,
+    };
 
-    p.line(
-      start.x * p.width,
-      start.y * p.height,
-      end.x * p.width,
-      end.y * p.height
-    );
+    const pixelEnd = {
+      x: end.x * g.width,
+      y: end.y * g.height,
+    };
+
+    drawBarkSegment(g, pixelStart, pixelEnd, width);
   }
 }
 
-/**
- * Render the complete tree geometry.
- */
-export function drawTree(p, geometry) {
-  p.push();
-
-  p.noFill();
-  p.strokeCap(p.ROUND);
+export function drawTree(p, geometry, g = p) {
+  g.push();
+  g.noFill();
+  g.strokeCap(p.ROUND);
 
   for (const { branch, points } of geometry) {
-    drawBranch(p, branch, points);
+    drawBranch(p, g, branch, points);
   }
 
-  p.pop();
+  g.pop();
 }

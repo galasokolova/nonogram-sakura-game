@@ -10,10 +10,19 @@ import {
 import { getState, subscribe } from '../model/state.js';
 import { getSeasonState } from './seasons/seasonEngine.js';
 
-import { initSakura, drawSakura, destroySakura } from './sakura/sakura.js';
+import {
+  initSakura,
+  drawSakura,
+  resizeSakura,
+  destroySakura,
+} from './sakura/sakura.js';
 
 let natureInstance = null;
 let unsubscribeFromState = null;
+
+let resizeTimeout = null;
+
+const RESIZE_DELAY = 200;
 
 export function initNature() {
   if (natureInstance) {
@@ -46,11 +55,12 @@ export function initNature() {
 
   const sketch = (p) => {
     p.setup = () => {
+      p.pixelDensity(1);
       p.createCanvas(p.windowWidth, p.windowHeight);
       p.noiseSeed(42);
 
       initLandscape(p);
-      initSakura();
+      initSakura(p);
     };
 
     p.draw = () => {
@@ -59,9 +69,27 @@ export function initNature() {
     };
 
     p.windowResized = () => {
-      p.resizeCanvas(p.windowWidth, p.windowHeight, true);
+      clearTimeout(resizeTimeout);
 
-      resizeLandscape(p);
+      resizeTimeout = setTimeout(() => {
+        resizeTimeout = null;
+
+        if (
+          p.width === p.windowWidth &&
+          p.height === p.windowHeight
+        ) {
+          return;
+        }
+
+        p.resizeCanvas(
+          p.windowWidth,
+          p.windowHeight,
+          true
+        );
+
+        resizeLandscape(p);
+        resizeSakura(p);
+      }, RESIZE_DELAY);
     };
   };
 
@@ -71,6 +99,11 @@ export function initNature() {
 }
 
 export function destroyNature() {
+  if (resizeTimeout !== null) {
+    clearTimeout(resizeTimeout);
+    resizeTimeout = null;
+  }
+
   if (unsubscribeFromState) {
     unsubscribeFromState();
     unsubscribeFromState = null;

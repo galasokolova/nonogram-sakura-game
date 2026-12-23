@@ -69,32 +69,6 @@ function drawRidgeRegion(p, g, region, regionIndex, palette, snow) {
 
   ctx.save();
 
-  // Define the region boundary.
-  ctx.beginPath();
-  ctx.moveTo(originX, originY);
-
-  ctx.quadraticCurveTo(
-    p.lerp(originX, leftX, 0.3),
-    p.lerp(originY, horizonY, 0.5),
-    leftX,
-    horizonY
-  );
-
-  ctx.lineTo(rightX, horizonY);
-
-  ctx.quadraticCurveTo(
-    p.lerp(originX, rightX, 0.3),
-    p.lerp(originY, horizonY, 0.5),
-    originX,
-    originY
-  );
-
-  ctx.closePath();
-  ctx.closePath();
-
-  // Temporarily disable hard region clipping.
-  // ctx.clip();
-
   // Remove underlying ridge lines inside this region.
   ctx.globalCompositeOperation = 'destination-out';
 

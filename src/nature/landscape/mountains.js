@@ -6,13 +6,7 @@ export function drawMountains(p, buffer, palette) {
   drawMountainShape(buffer, palette);
 
   drawSnowCap(p, buffer, palette.snow);
-
-  console.time('Mountain ridges rendering');
-
   drawMountainRidges(p, buffer, palette.ridges, palette.snow);
-
-  console.timeEnd('Mountain ridges rendering');
-
   drawMountainShadow(buffer, palette);
 }
 

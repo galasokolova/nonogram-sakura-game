@@ -3,6 +3,29 @@ export const sakuraConfig = {
 
   barkColor: [43, 40, 37],
 
+  barkDetails: {
+    seed: 2408,
+
+    minBranchWidth: 0.0015,
+
+    density: 40,
+
+    minSizeRatio: 1.05,
+    maxSizeRatio: 1.45,
+
+    minAspectRatio: 1.8,
+    maxAspectRatio: 3.2,
+
+    offsetRatio: 0.12,
+    rotationVariation: 0.18,
+
+    colors: [
+      [40, 37, 34],
+      [43, 40, 37],
+      [46, 43, 40],
+    ],
+  },
+
   branching: {
     sideBranchCount: 2,
 
