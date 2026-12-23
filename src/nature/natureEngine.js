@@ -10,6 +10,8 @@ import {
 import { getState, subscribe } from '../model/state.js';
 import { getSeasonState } from './seasons/seasonEngine.js';
 
+import { initSakura, drawSakura, destroySakura } from './sakura/sakura.js';
+
 let natureInstance = null;
 let unsubscribeFromState = null;
 
@@ -48,10 +50,12 @@ export function initNature() {
       p.noiseSeed(42);
 
       initLandscape(p);
+      initSakura();
     };
 
     p.draw = () => {
       drawLandscape(p, seasonState);
+      drawSakura(p);
     };
 
     p.windowResized = () => {
@@ -73,6 +77,7 @@ export function destroyNature() {
   }
 
   if (natureInstance) {
+    destroySakura();
     destroyLandscape();
 
     natureInstance.remove();
