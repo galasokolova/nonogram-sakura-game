@@ -48,6 +48,24 @@ export const sakuraConfig = {
     shadowColor: [183, 199, 218],
   },
 
+  fineBranches: {
+    enabled: true,
+
+    seed: 2412,
+
+    minParentWidth: 0.0007,
+    maxParentWidth: 0.003,
+
+    minParentLength: 0.025,
+
+    probability: 0.7,
+
+    count: 2,
+
+    minPosition: 0.25,
+    maxPosition: 0.95,
+  },
+
   branching: {
     sideBranchCount: 2,
 

@@ -1,7 +1,11 @@
 import { Branch } from './Branch.js';
 import { sakuraConfig } from './sakuraConfig.js';
 
-import { createContinuation, createSideBranches } from './branchGenerator.js';
+import {
+  createContinuation,
+  createSideBranches,
+  createSideBranch,
+} from './branchGenerator.js';
 
 import { createSeededRandom } from './seededRandom.js';
 
@@ -45,6 +49,59 @@ function growBranch(branch, depth, random, branches) {
 }
 
 /**
+ * Generate additional fine branches without
+ * modifying the original tree geometry.
+ */
+function generateFineBranches(branches) {
+  const config = sakuraConfig.fineBranches;
+
+  if (!config.enabled) {
+    return [];
+  }
+
+  const random = createSeededRandom(config.seed);
+
+  const fineBranches = [];
+
+  for (const branch of branches) {
+    const length = Math.hypot(
+      branch.end.x - branch.start.x,
+      branch.end.y - branch.start.y
+    );
+
+    if (
+      branch.endWidth < config.minParentWidth ||
+      branch.endWidth > config.maxParentWidth ||
+      length < config.minParentLength
+    ) {
+      continue;
+    }
+
+    if (random() >= config.probability) {
+      continue;
+    }
+
+    for (let i = 0; i < config.count; i++) {
+      const t =
+        config.minPosition +
+        random() *
+          (config.maxPosition - config.minPosition);
+
+      const twig = createSideBranch(
+        branch,
+        t,
+        `fine-${i}`,
+        random
+      );
+
+      fineBranches.push(twig);
+    }
+  }
+
+  return fineBranches;
+}
+
+/**
  * Generate deterministic recursive tree geometry.
  *
  * @returns {Branch[]} Collection of tree branches.
@@ -60,5 +117,8 @@ export function generateTreeGeometry() {
     growBranch(root, 0, random, branches);
   }
 
-  return branches;
+  return [
+  ...branches,
+  ...generateFineBranches(branches),
+  ];
 }
