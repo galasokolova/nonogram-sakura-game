@@ -10,61 +10,71 @@ export const SEASON_COUNT = SEASONS.length;
  */
 export const SEASON_PALETTES = {
   spring: {
-    sky: {
-      topColor: [135, 175, 200],
-      bottomColor: [250, 225, 210],
-    },
-
-    mountain: {
-      color: [130, 145, 170],
-      lightColor: [175, 185, 202],
-      shadowColor: [95, 110, 140],
-
-      snow: {
-        coverage: 0.4,
-        lightColor: [250, 245, 240],
-        shadowColor: [185, 198, 218],
-        streakDensity: 0.45,
-        streakLength: 0.6,
-        streakWidth: 1.8,
-        streakOpacity: 0.65,
-      },
-
-      ridges: {
-        lightColor: [220, 225, 235],
-        shadowColor: [45, 60, 85],
-        opacityMultiplier: 1,
-      },
-    },
-
-    lake: {
-      horizonColor: [185, 200, 210],
-      foregroundColor: [105, 145, 165],
-
-      ripples: {
-        lightColor: [182, 211, 240],
-        shadowColor: [65, 100, 125],
-      },
-    },
-
-    shoreline: {
-      groundColor: [130, 145, 145],
-
-      forest: {
-        distant: {
-          color: [145, 158, 158],
-        },
-        near: {
-          color: [118, 138, 135],
-        },
-        firstLine: {
-          color: [21, 43, 33],
+      sakura: {
+        snow: {
+          coverage: 0,
         },
       },
-    },
+      sky: {
+        topColor: [135, 175, 200],
+        bottomColor: [250, 225, 210],
+      },
+
+      mountain: {
+        color: [130, 145, 170],
+        lightColor: [175, 185, 202],
+        shadowColor: [95, 110, 140],
+
+        snow: {
+          coverage: 0.4,
+          lightColor: [250, 245, 240],
+          shadowColor: [185, 198, 218],
+          streakDensity: 0.45,
+          streakLength: 0.6,
+          streakWidth: 1.8,
+          streakOpacity: 0.65,
+        },
+
+        ridges: {
+          lightColor: [220, 225, 235],
+          shadowColor: [45, 60, 85],
+          opacityMultiplier: 1,
+        },
+      },
+
+      lake: {
+        horizonColor: [185, 200, 210],
+        foregroundColor: [105, 145, 165],
+
+        ripples: {
+          lightColor: [182, 211, 240],
+          shadowColor: [65, 100, 125],
+        },
+      },
+
+      shoreline: {
+        groundColor: [130, 145, 145],
+
+        forest: {
+          distant: {
+            color: [145, 158, 158],
+          },
+          near: {
+            color: [118, 138, 135],
+          },
+          firstLine: {
+            color: [21, 43, 33],
+          },
+        },
+      },
   },
 
   summer: {
+    sakura: {
+      snow: {
+        coverage: 0,
+      },
+    },
     sky: {
       topColor: [85, 159, 210],
       bottomColor: [210, 235, 245],
@@ -120,6 +130,11 @@ export const SEASON_PALETTES = {
   },
 
   autumn: {
+    sakura: {
+      snow: {
+        coverage: 0,
+      },
+    },
     sky: {
       topColor: [190, 161, 140],
       bottomColor: [250, 210, 160],
@@ -175,6 +190,11 @@ export const SEASON_PALETTES = {
   },
 
   winter: {
+    sakura: {
+      snow: {
+        coverage: 1,
+      },
+    },
     sky: {
       topColor: [155, 175, 195],
       bottomColor: [225, 230, 240],
