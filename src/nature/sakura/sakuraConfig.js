@@ -26,6 +26,28 @@ export const sakuraConfig = {
     ],
   },
 
+  snow: {
+    seed: 2409,
+
+    minBranchWidth: 0.0007,
+
+    samples: 64,
+
+    thicknessRatio: 1.8,
+
+    inclinationPower: 2,
+
+    minAccumulation: 0.15,
+
+    noiseScale: 8,
+    noiseStrength: 0.45,
+
+    shadowRatio: 0.25,
+
+    lightColor: [245, 247, 250],
+    shadowColor: [183, 199, 218],
+  },
+
   branching: {
     sideBranchCount: 2,
 

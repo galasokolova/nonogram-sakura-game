@@ -65,7 +65,7 @@ export function initNature() {
 
     p.draw = () => {
       drawLandscape(p, seasonState);
-      drawSakura(p);
+      drawSakura(p, seasonState);
     };
 
     p.windowResized = () => {
