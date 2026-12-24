@@ -1,66 +1,75 @@
 export const config = {
   blockSize: 5,
 
-  screenPaddingX: 40,
+  // Board dimensions
+  screenPaddingX: 140,
   screenPaddingY: 180,
   minCellSize: 10,
 
-  gridColor: '#666',
+  // Grid appearance
+  gridColor: '#ad9d85',
   thickLine: 2,
   thinLine: 1,
 
+  // Cell appearance
   cellPadding: 1,
   cellBorderAdjust: 2,
-  colorFilled: '#000',
+  colorFilled: '#3b342d',
 
+  // Row and column highlighting
   highlight: {
-    row: 'rgba(0,0,0,0.06)',
-    col: 'rgba(0,0,0,0.06)',
+    row: 'rgba(180, 154, 101, 0.19)',
+    col: 'rgba(180, 154, 101, 0.19)',
   },
 
+  // Numerical hints
   hint: {
     font: '12px Arial',
-    color: '#000000ff',
-    backgroundColor: '#f4ffecff',
-    borderColor: '#CCCCCC',
-    solvedColor: '#aaaaaa',
-    cornerStrokeColor: '#ffffffff',
+    color: '#3b342d',
+    backgroundColor: '#dfd0b9',
+    borderColor: '#ad9d85',
+    solvedColor: '#958b7c',
+    cornerStrokeColor: '#ad9d85',
     lineWidth: 1,
   },
 
+  // Cross symbols
   cross: {
     auto: {
-      color: '#888',
+      color: '#958b7c',
       lineWidth: 1,
     },
+
     manual: {
-      color: '#222',
+      color: '#3b342d',
       lineWidth: 1.5,
     },
   },
 
+  // Dot symbol
   dot: {
-    color: '#000',
-    radiusRatio: 1 / 6, // radius relative to the cell size
+    color: '#3b342d',
+    radiusRatio: 1 / 6,
   },
 
+  // Victory popup
   winPopup: {
     cellSize: 20,
-    filledColor: '#000',
-    overlayColor: 'rgba(0,0,0,0.6)',
+    filledColor: '#3b342d',
+    overlayColor: 'rgba(43, 40, 37, 0.6)',
 
     modal: {
-      background: 'white',
+      background: '#f5efe4',
       padding: '20px',
-      borderRadius: '12px',
-      boxShadow: '0 0 20px rgba(0,0,0,0.4)',
+      borderRadius: '6px',
+      boxShadow: '0 4px 20px rgba(43, 40, 37, 0.25)',
       gap: '12px',
     },
 
     button: {
-      background: '#333',
-      color: '#fff',
-      borderRadius: '8px',
+      background: '#596b50',
+      color: '#f5efe4',
+      borderRadius: '4px',
       padding: '8px 16px',
       cursor: 'pointer',
     },

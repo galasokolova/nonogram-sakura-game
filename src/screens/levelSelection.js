@@ -1,4 +1,5 @@
 import { getAvailableLevels } from '../utils/levelLoader.js';
+import { createBackButton } from '../view/backButton.js';
 
 /**
  * Create a reusable menu button.
@@ -44,7 +45,9 @@ export function renderSizeSelection(container, category, onSelectSize, onBack) {
     menu.appendChild(button);
   }
 
-  menu.appendChild(createMenuButton('Back', onBack));
+  container
+  .querySelector('.screen')
+  .prepend(createBackButton(onBack));
 }
 
 /**
@@ -81,5 +84,7 @@ export function renderLevelSelection(
     menu.appendChild(button);
   }
 
-  menu.appendChild(createMenuButton('Back', onBack));
+  container
+  .querySelector('.screen')
+  .prepend(createBackButton(onBack));
 }

@@ -1,24 +1,74 @@
+/* ==================================================
+   Design System
+   ================================================== */
+
 :root {
-  --hint-font: 24px, Arial, sans-serif;
-  --hint-color: #000000;
-  --hint-bg: #ebffdb;
-  --hint-border: #4d7a04;
-  --hint-solved: #aaa; /* ← Добавь сюда */ /* Светло-серый цвет для отгаданных чисел */
+  /* Color palette */
+  --color-ink: #2b2825;
+  --color-paper: #f5efe4;
+  --color-stone: #c8bba8;
+  --color-beige: #dfd0b9;
+  --color-gold: #b49a65;
+  --color-vermilion: #a63d32;
+  --color-moss: #596b50;
+  --color-moss-dark: #43533c;
+
+  /* Interface surfaces */
+  --surface-paper: rgba(245, 239, 228, 0.88);
+  --surface-hover: rgba(255, 249, 239, 0.96);
+
+  /* Typography */
+  --font-display: 'Night in Tokyo', sans-serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+
+  /* Layout */
+  --radius-small: 4px;
+  --radius-medium: 6px;
+
+  /* Animation */
+  --transition-fast: 200ms ease;
+
+  /* Shadows */
+  --shadow-default: 0 3px 12px rgba(43, 40, 37, 0.12);
+  --shadow-hover: 0 5px 12px rgba(43, 40, 37, 0.18);
+  --shadow-active: 0 2px 6px rgba(43, 40, 37, 0.2);
+
+  /* Puzzle board */
+  --board-background: #f5efe4;
+
+  /* Puzzle hints */
+  --hint-font: 24px Arial, sans-serif;
+  --hint-color: #3b342d;
+  --hint-bg: #dfd0b9;
+  --hint-border: #ad9d85;
+  --hint-solved: #958b7c;
 }
 
-@media (min-width: 768px) {
-  :root {
-    --hint-font: 24px 'Arial';
-    --hint-solved: #aaa;
-  }
+/* ==================================================
+   Custom Fonts
+   ================================================== */
+
+@font-face {
+  font-family: 'Night in Tokyo';
+  src: url('../fonts/night-in-tokyo/NightinTokyo.ttf')
+    format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
 }
 
-@media (max-width: 767px) {
-  :root {
-    --hint-font: 10px 'Arial';
-    --hint-solved: #aaa;
-  }
+@font-face {
+  font-family: 'Night in Tokyo';
+  src: url('../fonts/night-in-tokyo/NightinTokyo-Bold.ttf')
+    format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
 }
+
+/* ==================================================
+   Base Styles
+   ================================================== */
 
 html,
 body {
@@ -28,171 +78,24 @@ body {
 }
 
 body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
   text-align: center;
-  /* position: relative;  - Это больше не нужно для body, если фон fixed */
-  z-index: 1;
-  /* overflow: hidden; */
 }
 
-#app canvas {
-  background: white;
+button {
+  font: inherit;
+  box-sizing: border-box;
 }
 
-@media (max-width: 600px) {
-  h1 {
-    font-size: 3em;
-  }
-
-  #app canvas {
-    width: 90vw;
-    height: auto;
-  }
+button:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 4px;
 }
 
-/* Custom Fonts style-------------------------------------------------------------------------------------------------------------------------------------------*/
-
-/* Regular version of Night in Tokyo */
-@font-face {
-  font-family: 'Night in Tokyo';
-  src: url('../fonts/night-in-tokyo/NightinTokyo.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Night in Tokyo';
-  src: url('../fonts/night-in-tokyo/NightinTokyo-Bold.ttf') format('truetype');
-  font-weight: bold;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Night in Tokyo Shadow';
-  src: url('../fonts/night-in-tokyo/NightinTokyoShadow.ttf') format('truetype');
-  font-weight: normal;
-  font-style: normal;
-}
-
-/* Apply the font to heading */
-h1 {
-  font-family: 'Night in Tokyo', sans-serif;
-  font-size: 3em;
-  color: #333;
-  text-align: center;
-  text-shadow: 20px 20px 20px #ca08c3ef;
-}
-
-/* Стиль только для уровня */
-.level-title {
-  font-family: 'Night in Tokyo', sans-serif;
-  font-size: 3em;
-  color: #9e2b89;
-  text-align: center;
-  text-shadow: 30px 20px 20px #000000;
-}
-
-/* Главный заголовок (на index.html) */
-.main-title {
-  font-family: 'Night in Tokyo', sans-serif;
-  font-size: 3.5em;
-  color: #333;
-  text-align: center;
-  text-shadow: 1px 1px 4px #5e0275;
-}
-
-/*  to use the shadow version specifically for something */
-/* for a subtitle or a special effect */
-.my-shadow-text {
-  font-family: 'Night in Tokyo Shadow', sans-serif;
-  color: #000000;
-}
-
-/* Buttons----------------------------------------------------------------------------------------------------------------------------------------------------- */
-
-/* Button container style */
-#toolbar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0px;
-  margin-top: 20px; /* padding from the game canvas */
-}
-
-.toolbar-button {
-  display: flex; /* Каждая кнопка теперь тоже flex-контейнер для центрирования содержимого */
-  justify-content: center; /* Центрируем текст/символ по горизонтали */
-  align-items: center; /* Центрируем текст/символ по вертикали */
-
-  /* Фиксированные размеры для одинаковости и вытянутости */
-  width: 60px; /* Шире для горизонтальной вытянутости */
-  height: 45px; /* Меньше для горизонтальной вытянутости */
-
-  padding: 0; /* Убираем padding, так как размер контролируется width/height */
-  border: none;
-  border-radius: 1px; /* Добавил border-radius, если он был утерян */
-
-  font-size: 24px; /* Увеличим размер шрифта, чтобы символы были видны в кнопках */
-  font-weight: 600;
-  text-shadow:
-    0px 0px 5px #d9ffa8,
-    0px 0px 10px #a1ff27;
-  text-decoration: none;
-  background: #32610b;
-  transition: all 0.3s ease;
-  cursor: pointer;
-}
-
-.toolbar-button:hover {
-  background: #32610b; /* Возвращаем базовый фон кнопки, чтобы он не менялся */
-  text-shadow:
-    0px 0px 20px #d9ffa8,
-    0px 0px 20px #a1ff27; /* Усиливаем тень текста для подсветки */
-  /* box-shadow: none; */ /* Если у кнопки есть box-shadow, можно убрать его при наведении */
-}
-
-.active-tool {
-  outline: 3px solid #395202;
-  transform: scale(1.05);
-}
-
-/* Адаптивность для кнопок панели инструментов */
-@media (max-width: 600px) {
-  #toolbar {
-    gap: 0.2px; /* Уменьшаем промежуток на мобильных */
-  }
-  .toolbar-button {
-    width: 60px; /* Меньше для мобильных */
-    height: 35px;
-    font-size: 20px;
-  }
-}
-
-/* button on the homepage*/
-.main-button {
-  font-family: sans-serif;
-  font-size: 24px;
-  width: 380px; /* Задаем фиксированную ширину, подберите значение, которое вам подходит */
-  padding: 10px 0; /* Убираем горизонтальный padding, так как ширина теперь фиксирована */
-  text-align: center; /* Центрируем текст внутри кнопки */
-  display: inline-block; /* Позволяет задавать ширину и высоту, оставаясь в потоке */
-  box-sizing: border-box; /* Важно, чтобы padding и border не увеличивали общую ширину */
-
-  background-color: #030b00ef;
-  border: none;
-  border-radius: 8px;
-  color: #a65db9;
-  cursor: pointer;
-  box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.4); /* Исправлена ошибка: 5 5 10px -> 5px 5px 10px */
-  transition: all 0.3s ease;
-}
-
-.main-button:hover {
-  background-color: #9e2b89;
-  box-shadow: 0 0 55px rgba(205, 19, 193, 0.6);
-  color: #fff;
-}
-
-/* Application shell */
+/* ==================================================
+   Application Layers
+   ================================================== */
 
 #nature-layer {
   position: fixed;
@@ -220,32 +123,311 @@ h1 {
   padding: 20px;
 }
 
+/* ==================================================
+   Typography
+   ================================================== */
+
+h1 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-weight: bold;
+  text-align: center;
+  text-shadow: none;
+}
+
+.main-title {
+  font-size: clamp(5rem, 14vw, 14rem);
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
 .app-subtitle {
-  font-family: 'Night in Tokyo', sans-serif;
-  font-size: 1.5rem;
-  color: #9e2b89;
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 2.5rem);
+  letter-spacing: 0.12em;
+  color: var(--color-ink);
+  margin: 8px 0 0;
+}
+
+.app-subtitle::after {
+  content: '';
+  display: block;
+  width: 90px;
+  height: 2px;
+  background: var(--color-vermilion);
+  margin: 24px auto 0;
+}
+
+.level-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 4rem);
+  color: var(--color-ink);
+  margin: 0 0 28px;
+}
+
+/* ==================================================
+   Main Menu
+   ================================================== */
+
+#main-menu {
+  padding-top: clamp(60px, 11vh, 140px);
+}
+
+#main-menu .menu-buttons {
+  margin-top: 40px;
 }
 
 .menu-buttons {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 16px;
+}
+
+/* ==================================================
+   Shared Button Styles
+   ================================================== */
+
+.main-button,
+.toolbar-button,
+.back-button {
+  color: var(--color-ink);
+  background: var(--surface-paper);
+
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-small);
+
+  box-shadow: var(--shadow-default);
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* Hover effect */
+
+@media (hover: hover) {
+  .main-button:hover,
+  .toolbar-button:hover,
+  .back-button:hover {
+    color: var(--color-moss-dark);
+    background: var(--surface-hover);
+    border-color: var(--color-moss);
+
+    transform: translateY(-3px);
+
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Pressed state */
+
+.main-button:active,
+.toolbar-button:active,
+.back-button:active {
+  transform: scale(0.95);
+  background: var(--color-beige);
+  box-shadow: none;
+}
+
+/* ==================================================
+   Menu Buttons
+   ================================================== */
+
+.main-button {
+  display: inline-block;
+
+  width: 380px;
+  max-width: 100%;
+  min-height: 52px;
+
+  padding: 14px 24px;
+
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.5vw, 1.4rem);
+  font-weight: normal;
+
+  text-align: center;
+}
+
+/* ==================================================
+   Back Navigation Button
+   ================================================== */
+
+.back-button {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 10;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 52px;
+  height: 52px;
+  padding: 12px;
+}
+
+.back-button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ==================================================
+   Game Layout and Canvas
+   ================================================== */
+
+.game-layout {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
   gap: 20px;
 }
 
-.menu-buttons .main-button {
-  max-width: 100%;
+#app canvas {
+  display: block;
+  flex-shrink: 0;
+
+  background: var(--board-background);
+  box-shadow: 0 4px 16px rgba(43, 40, 37, 0.15);
 }
 
-/* Game screen navigation */
+/* ==================================================
+   Toolbar
+   ================================================== */
 
-.game-navigation {
+#toolbar {
   display: flex;
-  justify-content: center;
-  margin-top: 20px;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  flex-shrink: 0;
+
+  gap: 8px;
+  margin-top: 0;
 }
 
-.game-navigation .main-button {
-  width: 180px;
-  max-width: 100%;
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 60px;
+  height: 48px;
+
+  padding: 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.toolbar-button svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+
+  pointer-events: none;
+}
+
+/* Selected tool */
+
+.toolbar-button.active-tool {
+  color: var(--color-paper);
+  background: var(--color-moss);
+  border-color: var(--color-moss-dark);
+
+  box-shadow: var(--shadow-active);
+}
+
+.toolbar-button.active-tool:hover {
+  color: var(--color-paper);
+  background: var(--color-moss-dark);
+  border-color: var(--color-moss-dark);
+}
+
+.toolbar-button.active-tool:active {
+  background: var(--color-moss-dark);
+}
+
+/* ==================================================
+   Responsive Design
+   ================================================== */
+
+@media (max-width: 767px) {
+  :root {
+    --hint-font: 10px Arial, sans-serif;
+  }
+}
+
+@media (max-width: 600px) {
+  .screen {
+    padding: 16px;
+  }
+
+  .main-title {
+    font-size: clamp(3rem, 15vw, 5rem);
+  }
+
+  .app-subtitle {
+    letter-spacing: 0.06em;
+  }
+
+  .level-title {
+    padding-inline: 48px;
+  }
+
+  .back-button {
+    top: 12px;
+    left: 12px;
+
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+
+  #toolbar {
+    gap: 4px;
+  }
+
+  .toolbar-button {
+    width: 44px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .toolbar-button svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ==================================================
+   Reduced Motion Accessibility
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .main-button,
+  .toolbar-button,
+  .back-button {
+    transition: none;
+  }
+
+  .main-button:hover,
+  .toolbar-button:hover,
+  .back-button:hover,
+  .main-button:active,
+  .toolbar-button:active,
+  .back-button:active {
+    transform: none;
+  }
 }
