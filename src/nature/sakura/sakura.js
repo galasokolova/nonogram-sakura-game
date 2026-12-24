@@ -22,11 +22,23 @@ import {
   destroyBlossomCache,
 } from './blossom/blossomCache.js';
 
+import { generateTreeFoliage } from './foliage/foliageGenerator.js';
+
+import {
+  initFoliageCache,
+  getCachedFoliage,
+  destroyFoliageCache,
+} from './foliage/foliageCache.js';
+
 import { SEASON_PALETTES } from '../seasons/seasonConfig.js';
+
+const FOLIAGE_SEASONS = ['summer', 'autumn'];
 
 let geometry = [];
 let barkDetails = [];
 let blossomClusters = [];
+
+const foliageClusters = new Map();
 
 /**
  * Initialize the Sakura geometry and graphics caches.
@@ -47,18 +59,35 @@ export function initSakura(p) {
   initTreeCache(p, geometry, barkDetails);
   initSnowCache(p, branches);
   initBlossomCache(p, blossomClusters);
+
+  for (const season of FOLIAGE_SEASONS) {
+    const seasonalClusters = generateTreeFoliage(
+      branches,
+      season
+    );
+
+    foliageClusters.set(season, seasonalClusters);
+
+    initFoliageCache(
+      p,
+      season,
+      seasonalClusters
+    );
+  }
 }
 
 /**
  * Render the cached Sakura tree and seasonal layers.
  */
 export function drawSakura(p, seasonState) {
+  const season = seasonState.currentSeason;
+
   const treeBuffer = getCachedTree();
   const snowBuffer = getCachedSnow();
   const blossomBuffer = getCachedBlossoms();
+  const foliageBuffer = getCachedFoliage(season);
 
-  const palette =
-    SEASON_PALETTES[seasonState.currentSeason].sakura;
+  const palette = SEASON_PALETTES[season].sakura;
 
   p.push();
   p.imageMode(p.CORNER);
@@ -73,6 +102,10 @@ export function drawSakura(p, seasonState) {
 
   if (blossomBuffer && palette.blossom.coverage > 0) {
     p.image(blossomBuffer, 0, 0);
+  }
+
+  if (foliageBuffer) {
+    p.image(foliageBuffer, 0, 0);
   }
 
   p.pop();
@@ -90,12 +123,17 @@ export function resizeSakura(p) {
 
   initSnowCache(p, branches);
   initBlossomCache(p, blossomClusters);
+
+  for (const [season, clusters] of foliageClusters) {
+    initFoliageCache(p, season, clusters);
+  }
 }
 
 /**
  * Release Sakura geometry and graphics resources.
  */
 export function destroySakura() {
+  destroyFoliageCache();
   destroyBlossomCache();
   destroySnowCache();
   destroyTreeCache();
@@ -103,4 +141,6 @@ export function destroySakura() {
   geometry = [];
   barkDetails = [];
   blossomClusters = [];
+
+  foliageClusters.clear();
 }
