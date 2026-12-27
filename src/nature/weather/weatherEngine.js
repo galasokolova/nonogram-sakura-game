@@ -5,7 +5,9 @@ import {
   getSnowIntensity,
   destroySnow,
 } from './snow/snow.js';
+
 import { drawSnowHaze } from './snow/snowHaze.js';
+
 import {
   initClouds,
   updateClouds,
@@ -41,7 +43,11 @@ export function initWeather() {
 /**
  * Update weather animation.
  */
-export function updateWeather(p, seasonState, weatherState, wind) {
+export function updateWeather(
+  p, 
+  seasonState, 
+  weatherState, wind) 
+  {
   updateClouds(p, seasonState, weatherState, wind);
   updateRain(p, weatherState, wind);
 
