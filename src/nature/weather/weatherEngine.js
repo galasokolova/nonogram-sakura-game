@@ -1,4 +1,12 @@
 import {
+  initSnow,
+  updateSnow,
+  drawSnow,
+  getSnowIntensity,
+  destroySnow,
+} from './snow/snow.js';
+import { drawSnowHaze } from './snow/snowHaze.js';
+import {
   initClouds,
   updateClouds,
   drawClouds,
@@ -26,29 +34,26 @@ import {
 export function initWeather() {
   initClouds();
   initRain();
+  initSnow();
   initRainRipples();
 }
 
 /**
  * Update weather animation.
  */
-export function updateWeather(
-  p,
-  seasonState,
-  weatherState
-) {
-  updateClouds(p, seasonState, weatherState);
-  updateRain(p, weatherState);
+export function updateWeather(p, seasonState, weatherState, wind) {
+  updateClouds(p, seasonState, weatherState, wind);
+  updateRain(p, weatherState, wind);
 
-  const deltaTime = Math.min(
-    p.deltaTime / 1000,
-    0.1
-  );
+  const deltaTime = Math.min(p.deltaTime / 1000, 0.1);
 
-  updateRainRipples(
+  updateSnow(
     deltaTime,
-    getRainIntensity()
+    seasonState.currentSeason === 'winter' && weatherState.snow,
+    wind
   );
+
+  updateRainRipples(deltaTime, getRainIntensity());
 }
 
 /**
@@ -57,6 +62,7 @@ export function updateWeather(
 export function drawWeatherAtmosphere(p) {
   drawClouds(p);
   drawRainRipples(p);
+  drawSnowHaze(p, getSnowIntensity());
 }
 
 /**
@@ -64,6 +70,7 @@ export function drawWeatherAtmosphere(p) {
  */
 export function drawWeatherPrecipitation(p) {
   drawRain(p);
+  drawSnow(p);
 }
 
 /**
@@ -79,5 +86,6 @@ export function resizeWeather() {
 export function destroyWeather() {
   destroyRainRipples();
   destroyRain();
+  destroySnow();
   destroyClouds();
 }

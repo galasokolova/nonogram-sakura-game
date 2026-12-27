@@ -106,7 +106,8 @@ function syncCloudWeather(seasonState, weatherState) {
 export function updateClouds(
   p,
   seasonState,
-  weatherState
+  weatherState,
+  wind
 ) {
   syncCloudWeather(seasonState, weatherState);
 
@@ -114,7 +115,8 @@ export function updateClouds(
 
   updateCloudWeather(deltaTime);
 
-  const weatherProfile = getCloudWeather();
+  const weatherProfile = { ...getCloudWeather() };
+  weatherProfile.speedMultiplier *= 1 + wind * (cloudConfig.wind.speedMultiplier - 1);
 
   for (const cloud of clouds) {
     cloud.update(deltaTime, weatherProfile);

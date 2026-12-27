@@ -1,3 +1,4 @@
+import { createWind } from './wind.js';
 import p5 from 'p5';
 
 import {
@@ -44,6 +45,7 @@ export function initNature() {
     throw new Error('Nature container not found.');
   }
 
+  const updateWind = createWind();
   const initialState = getState();
 
   let currentTime = initialState.nature.time;
@@ -82,12 +84,14 @@ export function initNature() {
     };
 
     p.draw = () => {
-      updateWeather(p, seasonState, weatherState);
+      const dt = Math.min(p.deltaTime / 1000, 0.1);
+      const wind = updateWind(dt, weatherState.wind);
+      updateWeather(p, seasonState, weatherState, wind);
 
       drawLandscape(p, seasonState);
       drawWeatherAtmosphere(p);
 
-      drawSakura(p, seasonState);
+      drawSakura(p, seasonState, dt, wind);
       drawWeatherPrecipitation(p, weatherState);
     };
 

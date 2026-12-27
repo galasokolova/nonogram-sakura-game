@@ -26,9 +26,6 @@ function createRainProfile(weatherState) {
   return {
     ...rainConfig.profiles[type],
 
-    windDrift: weatherState.wind
-      ? rainConfig.wind.strongDrift
-      : rainConfig.wind.normalDrift,
   };
 }
 
@@ -59,7 +56,6 @@ function syncRainWeather(weatherState) {
   const key = [
     weatherState.rain,
     weatherState.storm,
-    weatherState.wind,
   ].join(':');
 
   if (key === previousWeatherKey) {
@@ -109,7 +105,7 @@ function updateRainProfile(deltaTime) {
 /**
  * Update the rain particle system.
  */
-export function updateRain(p, weatherState) {
+export function updateRain(p, weatherState, wind) {
   syncRainWeather(weatherState);
 
   const deltaTime = Math.min(
@@ -118,6 +114,8 @@ export function updateRain(p, weatherState) {
   );
 
   updateRainProfile(deltaTime);
+  const { normalDrift, strongDrift } = rainConfig.wind;
+  currentProfile.windDrift = normalDrift + wind * (strongDrift - normalDrift);
 
   if (currentProfile.intensity <= 0) {
     return;

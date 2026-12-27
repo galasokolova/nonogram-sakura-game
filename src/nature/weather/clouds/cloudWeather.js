@@ -41,10 +41,6 @@ function createWeatherProfile(seasonState, weatherState) {
   const seasonalColor =
     cloudConfig.colors[seasonState.currentSeason];
 
-  const windSpeedMultiplier = weatherState.wind
-    ? cloudConfig.wind.speedMultiplier
-    : 1;
-
   const windWidthMultiplier = weatherState.wind
     ? cloudConfig.wind.widthMultiplier
     : 1;
@@ -56,7 +52,7 @@ function createWeatherProfile(seasonState, weatherState) {
     heightMultiplier: profile.heightMultiplier,
 
     speedMultiplier:
-      profile.speedMultiplier * windSpeedMultiplier,
+      profile.speedMultiplier,
 
     opacity: profile.opacity,
 
