@@ -17,6 +17,15 @@ import {
   destroySakura,
 } from './sakura/sakura.js';
 
+import {
+  initWeather,
+  updateWeather,
+  drawWeatherAtmosphere,
+  drawWeatherPrecipitation,
+  resizeWeather,
+  destroyWeather,
+} from './weather/weatherEngine.js';
+
 let natureInstance = null;
 let unsubscribeFromState = null;
 
@@ -35,10 +44,18 @@ export function initNature() {
     throw new Error('Nature container not found.');
   }
 
-  let currentTime = getState().nature.time;
+  const initialState = getState();
+
+  let currentTime = initialState.nature.time;
   let seasonState = getSeasonState(currentTime);
+  let weatherState = initialState.weather;
 
   unsubscribeFromState = subscribe((state, group) => {
+    if (group === 'weather') {
+      weatherState = state.weather;
+      return;
+    }
+
     if (group !== 'nature') {
       return;
     }
@@ -61,11 +78,17 @@ export function initNature() {
 
       initLandscape(p);
       initSakura(p);
+      initWeather(p);
     };
 
     p.draw = () => {
+      updateWeather(p, weatherState);
+
       drawLandscape(p, seasonState);
+      drawWeatherAtmosphere(p, seasonState, weatherState);
+
       drawSakura(p, seasonState);
+      drawWeatherPrecipitation(p, weatherState);
     };
 
     p.windowResized = () => {
@@ -89,6 +112,7 @@ export function initNature() {
 
         resizeLandscape(p);
         resizeSakura(p);
+        resizeWeather(p);
       }, RESIZE_DELAY);
     };
   };
@@ -110,6 +134,7 @@ export function destroyNature() {
   }
 
   if (natureInstance) {
+    destroyWeather();
     destroySakura();
     destroyLandscape();
 
