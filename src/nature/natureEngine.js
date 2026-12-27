@@ -82,10 +82,10 @@ export function initNature() {
     };
 
     p.draw = () => {
-      updateWeather(p, weatherState);
+      updateWeather(p, seasonState, weatherState);
 
       drawLandscape(p, seasonState);
-      drawWeatherAtmosphere(p, seasonState, weatherState);
+      drawWeatherAtmosphere(p);
 
       drawSakura(p, seasonState);
       drawWeatherPrecipitation(p, weatherState);

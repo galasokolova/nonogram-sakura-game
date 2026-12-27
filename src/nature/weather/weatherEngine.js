@@ -15,15 +15,19 @@ export function initWeather(p) {
 /**
  * Update weather animation.
  */
-export function updateWeather(p) {
-  updateClouds(p);
+export function updateWeather(
+  p,
+  seasonState,
+  weatherState
+) {
+  updateClouds(p, seasonState, weatherState);
 }
 
 /**
  * Render atmospheric effects behind the Sakura tree.
  */
-export function drawWeatherAtmosphere(p, seasonState) {
-  drawClouds(p, seasonState);
+export function drawWeatherAtmosphere(p) {
+  drawClouds(p);
 }
 
 /**

@@ -1,41 +1,77 @@
 import { Cloud } from './Cloud.js';
 import { cloudConfig } from './cloudConfig.js';
 
+import { createSeededRandom } from '../../sakura/seededRandom.js';
+
+import {
+  initCloudWeather,
+  setCloudWeather,
+  updateCloudWeather,
+  getCloudWeather,
+  destroyCloudWeather,
+} from './cloudWeather.js';
+
 let clouds = [];
+let previousWeatherKey = null;
+
+/**
+ * Generate a random number within the specified range.
+ */
+function randomRange(random, min, max) {
+  return min + random() * (max - min);
+}
+
+/**
+ * Generate a key representing the active weather conditions.
+ */
+function getWeatherKey(seasonState, weatherState) {
+  return [
+    seasonState.currentSeason,
+    weatherState.rain,
+    weatherState.storm,
+    weatherState.snow,
+    weatherState.wind,
+  ].join(':');
+}
 
 /**
  * Initialize the procedural cloud collection.
  */
-export function initClouds(p) {
+export function initClouds() {
   clouds = [];
+  previousWeatherKey = null;
 
-  p.randomSeed(cloudConfig.seed);
+  const random = createSeededRandom(cloudConfig.seed);
 
   for (let i = 0; i < cloudConfig.count; i++) {
     const cloud = new Cloud({
       x: (i + 0.5) / cloudConfig.count,
 
-      y: p.random(
+      y: randomRange(
+        random,
         cloudConfig.position.minY,
         cloudConfig.position.maxY
       ),
 
-      width: p.random(
+      width: randomRange(
+        random,
         cloudConfig.size.minWidth,
         cloudConfig.size.maxWidth
       ),
 
-      height: p.random(
+      height: randomRange(
+        random,
         cloudConfig.size.minHeight,
         cloudConfig.size.maxHeight
       ),
 
-      speed: p.random(
+      speed: randomRange(
+        random,
         cloudConfig.movement.minSpeed,
         cloudConfig.movement.maxSpeed
       ),
 
-      noiseOffset: p.random(100, 1000),
+      noiseOffset: randomRange(random, 100, 1000),
     });
 
     clouds.push(cloud);
@@ -43,25 +79,56 @@ export function initClouds(p) {
 }
 
 /**
+ * Synchronize cloud properties with the active weather.
+ */
+function syncCloudWeather(seasonState, weatherState) {
+  const weatherKey = getWeatherKey(
+    seasonState,
+    weatherState
+  );
+
+  if (weatherKey === previousWeatherKey) {
+    return;
+  }
+
+  if (previousWeatherKey === null) {
+    initCloudWeather(seasonState, weatherState);
+  } else {
+    setCloudWeather(seasonState, weatherState);
+  }
+
+  previousWeatherKey = weatherKey;
+}
+
+/**
  * Update all cloud instances.
  */
-export function updateClouds(p) {
+export function updateClouds(
+  p,
+  seasonState,
+  weatherState
+) {
+  syncCloudWeather(seasonState, weatherState);
+
   const deltaTime = Math.min(p.deltaTime / 1000, 0.1);
 
+  updateCloudWeather(deltaTime);
+
+  const weatherProfile = getCloudWeather();
+
   for (const cloud of clouds) {
-    cloud.update(deltaTime);
+    cloud.update(deltaTime, weatherProfile);
   }
 }
 
 /**
  * Render all cloud instances.
  */
-export function drawClouds(p, seasonState) {
-  const color =
-    cloudConfig.colors[seasonState.currentSeason];
+export function drawClouds(p) {
+  const weatherProfile = getCloudWeather();
 
   for (const cloud of clouds) {
-    cloud.draw(p, color);
+    cloud.draw(p, weatherProfile);
   }
 }
 
@@ -70,4 +137,7 @@ export function drawClouds(p, seasonState) {
  */
 export function destroyClouds() {
   clouds = [];
+  previousWeatherKey = null;
+
+  destroyCloudWeather();
 }

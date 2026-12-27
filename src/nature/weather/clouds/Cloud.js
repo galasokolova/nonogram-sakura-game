@@ -1,5 +1,12 @@
 import { cloudConfig } from './cloudConfig.js';
 
+const MAX_WIDTH_MULTIPLIER =
+  Math.max(
+    ...Object.values(cloudConfig.weatherProfiles).map(
+      (profile) => profile.widthMultiplier
+    )
+  ) * cloudConfig.wind.widthMultiplier;
+
 /**
  * Represents an animated procedural cloud.
  */
@@ -20,13 +27,16 @@ export class Cloud {
   /**
    * Update cloud position and shape evolution.
    */
-  update(deltaTime) {
-    this.x += this.speed * deltaTime;
+  update(deltaTime, weatherProfile) {
+    const speed =
+      this.speed * weatherProfile.speedMultiplier;
+
+    this.x += speed * deltaTime;
 
     this.evolution +=
       cloudConfig.shape.evolutionSpeed * deltaTime;
 
-    const margin = this.width;
+    const margin = this.width * MAX_WIDTH_MULTIPLIER;
 
     if (this.x > 1 + margin) {
       this.x = -margin;
@@ -72,16 +82,25 @@ export class Cloud {
   }
 
   /**
-   * Render the cloud using transparent layers.
+   * Render the cloud using weather-dependent properties.
    */
-  draw(p, color) {
+  draw(p, weatherProfile) {
     const centerX = this.x * p.width;
     const centerY = this.y * p.height;
 
-    const radiusX = (this.width * p.width) / 2;
-    const radiusY = (this.height * p.height) / 2;
+    const radiusX =
+      (this.width *
+        weatherProfile.widthMultiplier *
+        p.width) / 2;
 
-    const { layers, opacity } = cloudConfig.rendering;
+    const radiusY =
+      (this.height *
+        weatherProfile.heightMultiplier *
+        p.height) / 2;
+
+    const { layers } = cloudConfig.rendering;
+
+    const { color, opacity } = weatherProfile;
 
     const contour = this.generateContour(p);
 
