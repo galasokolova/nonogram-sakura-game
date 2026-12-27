@@ -1,3 +1,4 @@
+
 import {
   getState,
   updateState,
@@ -12,6 +13,13 @@ import {
 import {
   getSeasonState,
 } from '../nature/seasons/seasonEngine.js';
+
+import {
+  getAvailableWeather,
+  toggleWeather,
+  clearWeather,
+  syncWeatherWithSeason,
+} from '../nature/weather/weatherController.js';
 
 const SEASON_LABELS = {
   spring: {
@@ -39,6 +47,35 @@ const SEASON_LABELS = {
   },
 };
 
+const WEATHER_LABELS = {
+  rain: {
+    name: 'Rain',
+    kanji: '雨',
+  },
+
+  storm: {
+    name: 'Storm',
+    kanji: '嵐',
+  },
+
+  snow: {
+    name: 'Snow',
+    kanji: '雪',
+  },
+
+  wind: {
+    name: 'Wind',
+    kanji: '風',
+  },
+
+  clear: {
+    name: 'Clear',
+    kanji: '晴',
+  },
+};
+
+const CONTROL_MODES = ['manual', 'smart'];
+
 let cleanup = null;
 
 /**
@@ -61,6 +98,39 @@ export function initNaturePanel() {
 
       <h2 class="panel-title">Nature</h2>
 
+      <div
+        class="nature-mode-switch"
+        role="group"
+        aria-label="Nature control mode"
+      >
+        <button
+          type="button"
+          class="nature-mode-button"
+          data-mode="manual"
+          aria-pressed="false"
+        >
+          Manual
+        </button>
+
+        <button
+          type="button"
+          class="nature-mode-button"
+          data-mode="smart"
+          aria-pressed="false"
+        >
+          Smart
+        </button>
+      </div>
+
+      <p
+        class="nature-mode-status"
+        role="status"
+        hidden
+      >
+        Gesture and voice controls are not available yet.
+        Manual controls remain active.
+      </p>
+
       <section class="panel-section">
 
         <h3 class="panel-section-title">Season</h3>
@@ -69,37 +139,96 @@ export function initNaturePanel() {
 
       </section>
 
+      <section class="panel-section weather-section">
+
+        <h3 class="panel-section-title">Weather</h3>
+
+        <div class="weather-buttons"></div>
+
+      </section>
+
     </aside>
 
-            <div
-        id="season-indicator"
-        aria-live="polite"
-        >
-        <span
-            id="current-season-kanji"
-            lang="ja"
-        ></span>
+    <div
+      id="season-indicator"
+      aria-live="polite"
+    >
+      <span
+        id="current-season-kanji"
+        lang="ja"
+      ></span>
 
-        <span
-            id="current-season-name"
-        ></span>
-        </div>
+      <span id="current-season-name"></span>
+    </div>
   `;
 
   const seasonButtons =
     container.querySelector('.season-buttons');
 
-    const seasonKanji =
+  const weatherButtons =
+    container.querySelector('.weather-buttons');
+
+  const seasonKanji =
     container.querySelector('#current-season-kanji');
 
-    const seasonName =
+  const seasonName =
     container.querySelector('#current-season-name');
+
+  const modeButtons =
+    container.querySelectorAll('.nature-mode-button');
+
+  const modeStatus =
+    container.querySelector('.nature-mode-status');
 
   const controller = new AbortController();
   const { signal } = controller;
 
   const buttons = new Map();
 
+  // Register nature control mode events.
+  for (const button of modeButtons) {
+    button.addEventListener(
+      'click',
+      () => {
+        const mode = button.dataset.mode;
+
+        if (!CONTROL_MODES.includes(mode)) {
+          return;
+        }
+
+        updateState('input', {
+          natureControlMode: mode,
+        });
+      },
+      { signal }
+    );
+  }
+
+  // Register weather control events.
+  weatherButtons.addEventListener(
+    'click',
+    (event) => {
+      const button = event.target.closest(
+        '.weather-button'
+      );
+
+      if (!button) {
+        return;
+      }
+
+      const type = button.dataset.weather;
+
+      if (type === 'clear') {
+        clearWeather();
+        return;
+      }
+
+      toggleWeather(type);
+    },
+    { signal }
+  );
+
+  // Create season selection buttons.
   SEASONS.forEach((season, index) => {
     const label = SEASON_LABELS[season];
 
@@ -135,41 +264,149 @@ export function initNaturePanel() {
     seasonButtons.appendChild(button);
   });
 
-/**
- * Synchronize season controls and indicator
- * with application state.
- */
-function renderSelection(state) {
-  const { currentSeason } =
-    getSeasonState(state.nature.time);
+  /**
+   * Render the weather controls available
+   * in the current season.
+   */
+  function renderWeatherControls() {
+    const availableWeather = getAvailableWeather();
 
-  const label = SEASON_LABELS[currentSeason];
+    const types = [...availableWeather, 'clear'];
 
-  // Update the season indicator.
-  seasonKanji.textContent = label.kanji;
-  seasonName.textContent = label.japanese;
+    weatherButtons.replaceChildren();
 
-  // Update the selected season button.
-  for (const [season, button] of buttons) {
-    const isActive = season === currentSeason;
+    for (const type of types) {
+      const label = WEATHER_LABELS[type];
 
-    button.classList.toggle(
-      'active-season',
-      isActive
-    );
+      const button = document.createElement('button');
 
-    button.setAttribute(
-      'aria-pressed',
-      String(isActive)
-    );
+      button.type = 'button';
+      button.className = 'weather-button';
+      button.dataset.weather = type;
+
+      button.setAttribute('aria-pressed', 'false');
+
+      button.innerHTML = `
+        <span class="weather-kanji" lang="ja">
+          ${label.kanji}
+        </span>
+
+        <span class="weather-name">
+          ${label.name}
+        </span>
+      `;
+
+      weatherButtons.appendChild(button);
+    }
+
+    renderWeatherSelection(getState());
   }
-}
 
-  renderSelection(getState());
+  /**
+   * Synchronize weather buttons with application state.
+   */
+  function renderWeatherSelection(state) {
+    const { weather } = state;
 
+    const isClear = !Object.values(weather).some(Boolean);
+
+    const weatherControls =
+      weatherButtons.querySelectorAll('.weather-button');
+
+    for (const button of weatherControls) {
+      const type = button.dataset.weather;
+
+      const isActive =
+        type === 'clear' ? isClear : weather[type];
+
+      button.classList.toggle(
+        'active-weather',
+        isActive
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(isActive)
+      );
+    }
+  }
+
+  /**
+   * Synchronize control mode buttons with application state.
+   */
+  function renderControlMode(state) {
+    const mode = state.input.natureControlMode;
+
+    for (const button of modeButtons) {
+      const isActive = button.dataset.mode === mode;
+
+      button.classList.toggle(
+        'active-mode',
+        isActive
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(isActive)
+      );
+    }
+
+    modeStatus.hidden = mode !== 'smart';
+  }
+
+  /**
+   * Synchronize season controls and indicator
+   * with application state.
+   */
+  function renderSelection(state) {
+    const { currentSeason } =
+      getSeasonState(state.nature.time);
+
+    const label = SEASON_LABELS[currentSeason];
+
+    seasonKanji.textContent = label.kanji;
+    seasonName.textContent = label.japanese;
+
+    for (const [season, button] of buttons) {
+      const isActive = season === currentSeason;
+
+      button.classList.toggle(
+        'active-season',
+        isActive
+      );
+
+      button.setAttribute(
+        'aria-pressed',
+        String(isActive)
+      );
+    }
+  }
+
+  // Synchronize weather with the initial season.
+  syncWeatherWithSeason();
+
+  // Render the initial application state.
+  const initialState = getState();
+
+  renderControlMode(initialState);
+  renderSelection(initialState);
+  renderWeatherControls();
+
+  // React to changes in the shared application state.
   const unsubscribe = subscribe((state, group) => {
     if (group === 'nature') {
+      syncWeatherWithSeason();
+
       renderSelection(state);
+      renderWeatherControls();
+    }
+
+    if (group === 'weather') {
+      renderWeatherSelection(state);
+    }
+
+    if (group === 'input') {
+      renderControlMode(state);
     }
   });
 

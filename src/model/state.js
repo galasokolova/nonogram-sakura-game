@@ -1,6 +1,8 @@
 /**
  * Shared application state.
  */
+import { CLEAR_WEATHER } from '../nature/weather/weatherConfig.js';
+
 let state = {
   puzzle: {
     progress: 0,
@@ -12,11 +14,7 @@ let state = {
   },
 
   weather: {
-    sun: false,
-    rain: false,
-    storm: false,
-    snow: false,
-    wind: false,
+    ...CLEAR_WEATHER,
   },
 
   audio: {
@@ -25,6 +23,7 @@ let state = {
   },
 
   input: {
+    natureControlMode: 'manual',
     handTrackingEnabled: false,
     voiceEnabled: false,
   },
