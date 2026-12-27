@@ -76,6 +76,38 @@ export function initClouds() {
 
     clouds.push(cloud);
   }
+
+  const upper = cloudConfig.upperClouds;
+
+  for (let i = 0; i < upper.count; i++) {
+    clouds.push(
+      new Cloud({
+        x: (i + 0.5) / upper.count,
+
+        y: randomRange(random, upper.minY, upper.maxY),
+
+        width: randomRange(
+          random,
+          cloudConfig.size.minWidth,
+          cloudConfig.size.maxWidth
+        ),
+
+        height: randomRange(
+          random,
+          cloudConfig.size.minHeight,
+          cloudConfig.size.maxHeight
+        ),
+
+        speed: randomRange(
+          random,
+          cloudConfig.movement.minSpeed,
+          cloudConfig.movement.maxSpeed
+        ),
+
+        noiseOffset: randomRange(random, 100, 1000),
+      })
+    );
+  }
 }
 
 /**

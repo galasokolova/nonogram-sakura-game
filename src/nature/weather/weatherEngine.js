@@ -30,6 +30,12 @@ import {
   destroyRainRipples,
 } from './rain/rainRipples.js';
 
+import {
+  resetLightning,
+  updateLightning,
+  drawLightning,
+} from './lightning/lightning.js';
+
 /**
  * Initialize weather resources.
  */
@@ -38,24 +44,33 @@ export function initWeather() {
   initRain();
   initSnow();
   initRainRipples();
+  resetLightning();
 }
 
 /**
  * Update weather animation.
  */
 export function updateWeather(
-  p, 
-  seasonState, 
-  weatherState, wind) 
-  {
+  p,
+  seasonState,
+  weatherState,
+  wind
+) {
+  const deltaTime = Math.min(p.deltaTime / 1000, 0.1);
+
   updateClouds(p, seasonState, weatherState, wind);
   updateRain(p, weatherState, wind);
 
-  const deltaTime = Math.min(p.deltaTime / 1000, 0.1);
+  updateLightning(
+    deltaTime,
+    seasonState.currentSeason !== 'winter' &&
+      weatherState.storm
+  );
 
   updateSnow(
     deltaTime,
-    seasonState.currentSeason === 'winter' && weatherState.snow,
+    seasonState.currentSeason === 'winter' &&
+      weatherState.snow,
     wind
   );
 
@@ -67,6 +82,7 @@ export function updateWeather(
  */
 export function drawWeatherAtmosphere(p) {
   drawClouds(p);
+  drawLightning(p);
   drawRainRipples(p);
   drawSnowHaze(p, getSnowIntensity());
 }
@@ -90,6 +106,7 @@ export function resizeWeather() {
  * Release weather resources.
  */
 export function destroyWeather() {
+  resetLightning();
   destroyRainRipples();
   destroyRain();
   destroySnow();

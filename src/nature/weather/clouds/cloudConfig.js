@@ -6,6 +6,12 @@ export const cloudConfig = {
 
   count: 6,
 
+  upperClouds: {
+  count: 3,
+  minY: -0.025,
+  maxY: 0.045,
+  },
+
   position: {
     minY: 0.1,
     maxY: 0.55,
@@ -61,12 +67,12 @@ export const cloudConfig = {
     },
 
     storm: {
-      widthMultiplier: 2.3,
-      heightMultiplier: 2.6,
+      widthMultiplier: 3.8,
+      heightMultiplier: 4.0,
       speedMultiplier: 2.0,
       opacity: 1.0,
-      color: [55, 65, 85],
-      colorBlend: 0.95,
+      color: [45, 55, 70],
+      colorBlend: 1.0,
     },
 
     snow: {
