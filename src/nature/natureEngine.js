@@ -1,3 +1,4 @@
+import { createWind } from './wind.js';
 import p5 from 'p5';
 
 import {
@@ -17,6 +18,15 @@ import {
   destroySakura,
 } from './sakura/sakura.js';
 
+import {
+  initWeather,
+  updateWeather,
+  drawWeatherAtmosphere,
+  drawWeatherPrecipitation,
+  resizeWeather,
+  destroyWeather,
+} from './weather/weatherEngine.js';
+
 let natureInstance = null;
 let unsubscribeFromState = null;
 
@@ -35,10 +45,19 @@ export function initNature() {
     throw new Error('Nature container not found.');
   }
 
-  let currentTime = getState().nature.time;
+  const updateWind = createWind();
+  const initialState = getState();
+
+  let currentTime = initialState.nature.time;
   let seasonState = getSeasonState(currentTime);
+  let weatherState = initialState.weather;
 
   unsubscribeFromState = subscribe((state, group) => {
+    if (group === 'weather') {
+      weatherState = state.weather;
+      return;
+    }
+
     if (group !== 'nature') {
       return;
     }
@@ -61,11 +80,19 @@ export function initNature() {
 
       initLandscape(p);
       initSakura(p);
+      initWeather(p);
     };
 
     p.draw = () => {
+      const dt = Math.min(p.deltaTime / 1000, 0.1);
+      const wind = updateWind(dt, weatherState.wind);
+      updateWeather(p, seasonState, weatherState, wind);
+
       drawLandscape(p, seasonState);
-      drawSakura(p, seasonState);
+      drawWeatherAtmosphere(p);
+
+      drawSakura(p, seasonState, dt, wind);
+      drawWeatherPrecipitation(p, weatherState);
     };
 
     p.windowResized = () => {
@@ -89,6 +116,7 @@ export function initNature() {
 
         resizeLandscape(p);
         resizeSakura(p);
+        resizeWeather(p);
       }, RESIZE_DELAY);
     };
   };
@@ -110,6 +138,7 @@ export function destroyNature() {
   }
 
   if (natureInstance) {
+    destroyWeather();
     destroySakura();
     destroyLandscape();
 

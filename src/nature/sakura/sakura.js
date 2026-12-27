@@ -1,3 +1,4 @@
+import { createSeasonalParticles } from './seasonalParticles.js';
 import { generateTreeGeometry } from './treeGeometry.js';
 import { generateTreeBarkDetails } from './barkDetails.js';
 
@@ -34,6 +35,7 @@ import { SEASON_PALETTES } from '../seasons/seasonConfig.js';
 
 const FOLIAGE_SEASONS = ['summer', 'autumn'];
 
+let drawParticles;
 let geometry = [];
 let barkDetails = [];
 let blossomClusters = [];
@@ -74,12 +76,14 @@ export function initSakura(p) {
       seasonalClusters
     );
   }
+
+  drawParticles = createSeasonalParticles(blossomClusters, foliageClusters.get('autumn'));
 }
 
 /**
  * Render the cached Sakura tree and seasonal layers.
  */
-export function drawSakura(p, seasonState) {
+export function drawSakura(p, seasonState, dt, wind) {
   const season = seasonState.currentSeason;
 
   const treeBuffer = getCachedTree();
@@ -109,6 +113,7 @@ export function drawSakura(p, seasonState) {
   }
 
   p.pop();
+  drawParticles(p, season, dt, wind);
 }
 
 /**
@@ -143,4 +148,5 @@ export function destroySakura() {
   blossomClusters = [];
 
   foliageClusters.clear();
+  drawParticles = null;
 }
