@@ -5,11 +5,28 @@ import {
   destroyClouds,
 } from './clouds/clouds.js';
 
+import {
+  initRain,
+  updateRain,
+  drawRain,
+  getRainIntensity,
+  destroyRain,
+} from './rain/rain.js';
+
+import {
+  initRainRipples,
+  updateRainRipples,
+  drawRainRipples,
+  destroyRainRipples,
+} from './rain/rainRipples.js';
+
 /**
  * Initialize weather resources.
  */
-export function initWeather(p) {
-  initClouds(p);
+export function initWeather() {
+  initClouds();
+  initRain();
+  initRainRipples();
 }
 
 /**
@@ -21,6 +38,17 @@ export function updateWeather(
   weatherState
 ) {
   updateClouds(p, seasonState, weatherState);
+  updateRain(p, weatherState);
+
+  const deltaTime = Math.min(
+    p.deltaTime / 1000,
+    0.1
+  );
+
+  updateRainRipples(
+    deltaTime,
+    getRainIntensity()
+  );
 }
 
 /**
@@ -28,25 +56,28 @@ export function updateWeather(
  */
 export function drawWeatherAtmosphere(p) {
   drawClouds(p);
+  drawRainRipples(p);
 }
 
 /**
  * Render precipitation in front of the Sakura tree.
  */
-export function drawWeatherPrecipitation() {
-  // Rain and snow particles will be rendered here.
+export function drawWeatherPrecipitation(p) {
+  drawRain(p);
 }
 
 /**
  * Update weather resources after resizing.
  */
 export function resizeWeather() {
-  // Cloud coordinates are resolution-independent.
+  // Weather coordinates are resolution-independent.
 }
 
 /**
  * Release weather resources.
  */
 export function destroyWeather() {
+  destroyRainRipples();
+  destroyRain();
   destroyClouds();
 }
