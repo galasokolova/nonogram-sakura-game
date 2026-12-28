@@ -10,7 +10,10 @@ function prepareBuffer(p, buffer) {
   if (!buffer) {
     buffer = p.createGraphics(p.width, p.height);
     buffer.pixelDensity(1);
-  } else if (buffer.width !== p.width || buffer.height !== p.height) {
+  } else if (
+    buffer.width !== p.width ||
+    buffer.height !== p.height
+  ) {
     buffer.resizeCanvas(p.width, p.height);
   }
 
@@ -20,35 +23,47 @@ function prepareBuffer(p, buffer) {
 }
 
 /**
- * Generate or regenerate a static seasonal landscape.
+ * Generate independent cached landscape layers.
  */
 export function generateSeasonalLandscape(
   p,
   palette,
   existingLandscape = null
 ) {
-  const background = prepareBuffer(p, existingLandscape?.background);
+  const sky = prepareBuffer(
+    p,
+    existingLandscape?.sky
+  );
 
-  const distant = prepareBuffer(p, existingLandscape?.distant);
+  const distant = prepareBuffer(
+    p,
+    existingLandscape?.distant
+  );
+
+  const lake = prepareBuffer(
+    p,
+    existingLandscape?.lake
+  );
+
+  renderSky(p, sky, palette.sky);
 
   drawMountains(p, distant, palette.mountain);
-
   drawShoreline(p, distant, palette.shoreline);
 
-  renderSky(p, background, palette.sky);
-  background.image(distant, 0, 0);
-  renderLake(background, palette.lake);
+  renderLake(lake, palette.lake);
 
   return {
-    background,
+    sky,
     distant,
+    lake,
   };
 }
 
 /**
- * Release the graphics resources of a seasonal landscape.
+ * Release all cached landscape layers.
  */
 export function destroySeasonalLandscape(landscape) {
-  landscape.background.remove();
+  landscape.sky.remove();
   landscape.distant.remove();
+  landscape.lake.remove();
 }

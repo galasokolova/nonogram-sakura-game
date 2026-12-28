@@ -27,6 +27,10 @@ import {
   destroyWeather,
 } from './weather/weatherEngine.js';
 
+import {
+  createDayNightEngine,
+} from './dayNight/dayNightEngine.js';
+
 let natureInstance = null;
 let unsubscribeFromState = null;
 
@@ -47,6 +51,7 @@ export function initNature() {
 
   const updateWind = createWind();
   const initialState = getState();
+  const dayNightEngine = createDayNightEngine(initialState.nature.timeOfDay);
 
   let currentTime = initialState.nature.time;
   let seasonState = getSeasonState(currentTime);
@@ -61,6 +66,11 @@ export function initNature() {
     if (group !== 'nature') {
       return;
     }
+
+    // Update the target time of day independently.
+    dayNightEngine.setTimeOfDay(
+      state.nature.timeOfDay
+    );
 
     const nextTime = state.nature.time;
 
@@ -84,15 +94,41 @@ export function initNature() {
     };
 
     p.draw = () => {
-      const dt = Math.min(p.deltaTime / 1000, 0.1);
-      const wind = updateWind(dt, weatherState.wind);
-      updateWeather(p, seasonState, weatherState, wind);
+        const dt = Math.min(p.deltaTime / 1000, 0.1);
 
-      drawLandscape(p, seasonState);
-      drawWeatherAtmosphere(p);
+        const wind = updateWind(
+          dt,
+          weatherState.wind
+        );
 
-      drawSakura(p, seasonState, dt, wind);
-      drawWeatherPrecipitation(p, weatherState);
+        const dayNightState = dayNightEngine.update(dt);
+
+        updateWeather(
+          p,
+          seasonState,
+          weatherState,
+          wind
+        );
+
+        drawLandscape(
+          p,
+          seasonState,
+          dayNightState,
+          weatherState,
+          wind
+        );
+
+        drawWeatherAtmosphere(p, dayNightState);
+
+        drawSakura(
+          p,
+          seasonState,
+          dt,
+          wind,
+          dayNightState
+        );
+
+        drawWeatherPrecipitation(p, weatherState);
     };
 
     p.windowResized = () => {
