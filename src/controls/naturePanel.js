@@ -21,6 +21,10 @@ import {
   syncWeatherWithSeason,
 } from '../nature/weather/weatherController.js';
 
+import {
+  applySmartSelection,
+} from '../nature/smart/smartSelection.js';
+
 const SEASON_LABELS = {
   spring: {
     name: 'Spring',
@@ -96,7 +100,14 @@ export function initNaturePanel() {
   container.innerHTML = `
     <aside id="nature-panel" aria-label="Nature controls">
 
-      <h2 class="panel-title">Nature</h2>
+      <div class="nature-title-row">
+        <div id="season-indicator" aria-live="polite">
+          <span id="current-season-kanji" lang="ja"></span>
+          <span id="current-season-name"></span>
+        </div>
+        <button type="button" class="smart-help-button" hidden
+          popovertarget="smart-help" aria-label="Smart controls help">?</button>
+      </div>
 
       <div
         class="nature-mode-switch"
@@ -121,15 +132,6 @@ export function initNaturePanel() {
           Smart
         </button>
       </div>
-
-      <p
-        class="nature-mode-status"
-        role="status"
-        hidden
-      >
-        Gesture and voice controls are not available yet.
-        Manual controls remain active.
-      </p>
 
       <section class="panel-section">
 
@@ -163,17 +165,31 @@ export function initNaturePanel() {
 
     </aside>
 
-    <div
-      id="season-indicator"
-      aria-live="polite"
-    >
-      <span
-        id="current-season-kanji"
-        lang="ja"
-      ></span>
-
-      <span id="current-season-name"></span>
-    </div>
+    <section id="smart-help" popover="auto" aria-labelledby="smart-help-title">
+      <header class="smart-help-header">
+        <h3 id="smart-help-title">Smart Controls</h3>
+        <button type="button" class="smart-help-close"
+          popovertarget="smart-help" popovertargetaction="hide"
+          aria-label="Close instructions">×</button>
+      </header>
+      <div class="smart-instruction-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 13V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-3a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a1.5 1.5 0 0 1 2.5-1.6L8 16"/>
+        </svg>
+        Gestures
+      </div>
+      <div class="smart-gesture"><span aria-hidden="true">↔</span> Swipe left / right: Season</div>
+      <div class="smart-gesture"><span aria-hidden="true">↕</span> Swipe up / down: Day / Night</div>
+      <div class="smart-instruction-title smart-voice-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="13" rx="3"/>
+          <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
+        </svg>
+        Say:
+      </div>
+      <div>Snow · Rain · Storm · Wind · Clear</div>
+      <p class="smart-help-note">Gesture and voice controls are coming soon.</p>
+    </section>
   `;
 
   const seasonButtons =
@@ -194,13 +210,34 @@ export function initNaturePanel() {
   const modeButtons =
     container.querySelectorAll('.nature-mode-button');
 
-  const modeStatus =
-    container.querySelector('.nature-mode-status');
+  const helpButton = container.querySelector('.smart-help-button');
+  const helpPopup = container.querySelector('#smart-help');
 
   const controller = new AbortController();
   const { signal } = controller;
 
   const buttons = new Map();
+
+  // Position the top-layer popover beside the nature panel.
+  function positionHelp() {
+    if (!helpPopup.matches(':popover-open')) return;
+
+    const panel = container.querySelector('#nature-panel');
+    const rect = panel.getBoundingClientRect();
+    const gap = 12;
+    const width = helpPopup.offsetWidth;
+    const height = helpPopup.offsetHeight;
+    const left = rect.right + gap + width <= window.innerWidth - gap
+      ? rect.right + gap
+      : Math.max(gap, Math.min(rect.left, window.innerWidth - width - gap));
+    const top = Math.max(gap, Math.min(rect.top, window.innerHeight - height - gap));
+
+    helpPopup.style.left = `${left}px`;
+    helpPopup.style.top = `${top}px`;
+  }
+
+  helpPopup.addEventListener('toggle', positionHelp, { signal });
+  window.addEventListener('resize', positionHelp, { signal });
 
   // Register nature control mode events.
   for (const button of modeButtons) {
@@ -216,6 +253,10 @@ export function initNaturePanel() {
         updateState('input', {
           natureControlMode: mode,
         });
+
+        if (mode === 'smart') {
+          applySmartSelection();
+        }
       },
       { signal }
     );
@@ -382,7 +423,11 @@ export function initNaturePanel() {
       );
     }
 
-    modeStatus.hidden = mode !== 'smart';
+    helpButton.hidden = mode !== 'smart';
+
+    if (mode !== 'smart' && helpPopup.matches(':popover-open')) {
+      helpPopup.hidePopover();
+    }
   }
 
   /**
@@ -467,6 +512,9 @@ export function initNaturePanel() {
   });
 
   cleanup = () => {
+    if (helpPopup.matches(':popover-open')) {
+      helpPopup.hidePopover();
+    }
     controller.abort();
     unsubscribe();
     delete document.documentElement.dataset.timeOfDay;

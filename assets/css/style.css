@@ -968,3 +968,142 @@ html[data-time-of-day='night'] h1 {
   color: #f5efe4;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
+
+/* Smart help popover */
+.nature-title-row {
+  position: relative;
+}
+
+.smart-help-button {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+#smart-help {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  box-sizing: border-box;
+  width: 270px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+  padding: 16px;
+  text-align: left;
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--surface-paper);
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-default);
+  backdrop-filter: blur(6px);
+  transition: color 4s ease, background-color 4s ease, border-color 4s ease;
+}
+
+.smart-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.smart-help-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: normal;
+}
+
+.smart-help-close {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.smart-instruction-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.smart-instruction-title svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.smart-gesture {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+
+.smart-gesture span {
+  font-size: 20px;
+  width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.smart-voice-title {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid currentColor;
+}
+
+.smart-help-note {
+  font-size: 12px;
+  opacity: 0.8;
+  margin: 12px 0 0;
+}
+
+html[data-time-of-day='night'] #smart-help {
+  color: #f5efe4;
+  background: rgba(16, 25, 43, 0.94);
+  border-color: rgba(208, 216, 229, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #smart-help {
+    transition: none;
+  }
+}
+
+/* Compact season indicator inside the nature panel. */
+
+#nature-panel #season-indicator {
+  flex: 1;
+  gap: 2px;
+}
+
+#nature-panel #current-season-kanji {
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+#nature-panel #current-season-name {
+  font-size: 0.85rem;
+  letter-spacing: 0.15em;
+}
+
+#nature-panel {
+  user-select: none;
+}
