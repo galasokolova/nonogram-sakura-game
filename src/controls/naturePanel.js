@@ -139,6 +139,20 @@ export function initNaturePanel() {
 
       </section>
 
+      <section class="panel-section time-section">
+        <h3 class="panel-section-title">Time of Day</h3>
+        <div class="time-buttons" role="group" aria-label="Time of day">
+          <button type="button" class="time-button" data-time-of-day="day" aria-pressed="false">
+            <span class="time-kanji" lang="ja">昼</span>
+            <span class="time-name">Day</span>
+          </button>
+          <button type="button" class="time-button" data-time-of-day="night" aria-pressed="false">
+            <span class="time-kanji" lang="ja">夜</span>
+            <span class="time-name">Night</span>
+          </button>
+        </div>
+      </section>
+
       <section class="panel-section weather-section">
 
         <h3 class="panel-section-title">Weather</h3>
@@ -167,6 +181,9 @@ export function initNaturePanel() {
 
   const weatherButtons =
     container.querySelector('.weather-buttons');
+
+  const timeButtons =
+    container.querySelectorAll('.time-button');
 
   const seasonKanji =
     container.querySelector('#current-season-kanji');
@@ -199,6 +216,20 @@ export function initNaturePanel() {
         updateState('input', {
           natureControlMode: mode,
         });
+      },
+      { signal }
+    );
+  }
+
+  // Change only the time of day; preserve season and weather.
+  for (const button of timeButtons) {
+    button.addEventListener(
+      'click',
+      () => {
+        const timeOfDay = button.dataset.timeOfDay;
+        if (!['day', 'night'].includes(timeOfDay)) return;
+        if (getState().nature.timeOfDay === timeOfDay) return;
+        updateState('nature', { timeOfDay });
       },
       { signal }
     );
@@ -382,6 +413,18 @@ export function initNaturePanel() {
     }
   }
 
+  function renderTimeOfDay(state) {
+    const selected = state.nature.timeOfDay ?? 'day';
+
+    document.documentElement.dataset.timeOfDay = selected;
+
+    for (const button of timeButtons) {
+      const active = button.dataset.timeOfDay === selected;
+      button.classList.toggle('active-time', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+  }
+
   // Synchronize weather with the initial season.
   syncWeatherWithSeason();
 
@@ -390,15 +433,28 @@ export function initNaturePanel() {
 
   renderControlMode(initialState);
   renderSelection(initialState);
+  renderTimeOfDay(initialState);
   renderWeatherControls();
+
+  let selectedSeason = getSeasonState(
+    initialState.nature.time
+  ).currentSeason;
 
   // React to changes in the shared application state.
   const unsubscribe = subscribe((state, group) => {
     if (group === 'nature') {
-      syncWeatherWithSeason();
+      renderTimeOfDay(state);
+      const nextSeason = getSeasonState(
+        state.nature.time
+      ).currentSeason;
 
-      renderSelection(state);
-      renderWeatherControls();
+      // Avoid rebuilding weather buttons on day/night changes.
+      if (nextSeason !== selectedSeason) {
+        selectedSeason = nextSeason;
+        syncWeatherWithSeason();
+        renderSelection(state);
+        renderWeatherControls();
+      }
     }
 
     if (group === 'weather') {
@@ -413,6 +469,7 @@ export function initNaturePanel() {
   cleanup = () => {
     controller.abort();
     unsubscribe();
+    delete document.documentElement.dataset.timeOfDay;
     container.replaceChildren();
   };
 }

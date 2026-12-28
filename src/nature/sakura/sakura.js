@@ -83,7 +83,13 @@ export function initSakura(p) {
 /**
  * Render the cached Sakura tree and seasonal layers.
  */
-export function drawSakura(p, seasonState, dt, wind) {
+export function drawSakura(
+  p,
+  seasonState,
+  dt,
+  wind,
+  dayNightState = { nightlight: 0 }
+) {
   const season = seasonState.currentSeason;
 
   const treeBuffer = getCachedTree();
@@ -92,9 +98,17 @@ export function drawSakura(p, seasonState, dt, wind) {
   const foliageBuffer = getCachedFoliage(season);
 
   const palette = SEASON_PALETTES[season].sakura;
+  const nightlight = dayNightState.nightlight;
 
   p.push();
   p.imageMode(p.CORNER);
+
+  // Draw-time filtering preserves every tree and foliage cache.
+  const ctx = p.drawingContext;
+  ctx.save();
+  const brightness = 1 - nightlight * 0.51;
+  const saturation = 1 - nightlight * 0.24;
+  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
 
   if (treeBuffer) {
     p.image(treeBuffer, 0, 0);
@@ -112,8 +126,9 @@ export function drawSakura(p, seasonState, dt, wind) {
     p.image(foliageBuffer, 0, 0);
   }
 
-  p.pop();
   drawParticles(p, season, dt, wind);
+  ctx.restore();
+  p.pop();
 }
 
 /**

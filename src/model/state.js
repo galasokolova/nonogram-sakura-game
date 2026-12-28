@@ -11,6 +11,7 @@ let state = {
 
   nature: {
     time: 0,
+    timeOfDay: 'day',
   },
 
   weather: {

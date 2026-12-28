@@ -80,11 +80,16 @@ export function updateWeather(
 /**
  * Render atmospheric effects behind the Sakura tree.
  */
-export function drawWeatherAtmosphere(p) {
-  drawClouds(p);
+export function drawWeatherAtmosphere(p, dayNightState) {
+  drawClouds(p, dayNightState);
   drawLightning(p);
   drawRainRipples(p);
-  drawSnowHaze(p, getSnowIntensity());
+
+  drawSnowHaze(
+    p,
+    getSnowIntensity(),
+    dayNightState
+  );
 }
 
 /**

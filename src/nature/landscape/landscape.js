@@ -11,30 +11,86 @@ import {
 } from './waterRipples.js';
 
 import { drawReflection } from './reflection.js';
+import { drawWaterLight } from './waterLight.js';
+
+import {
+  drawSun,
+  drawMoon,
+} from '../dayNight/celestialBodies.js';
+
+import {
+  initMoonTexture,
+  destroyMoonTexture,
+} from '../dayNight/moonTexture.js';
+
+import {
+  initStars,
+  drawStars,
+  destroyStars,
+} from '../dayNight/stars.js';
+
+import {
+  drawNightSky,
+} from '../dayNight/nightSky.js';
 
 /**
- * Initialize the seasonal landscape and dynamic water.
+ * Initialize the seasonal landscape and celestial resources.
  */
 export function initLandscape(p) {
-
   initLandscapeCache(p);
   initWaterRipples(p);
+  initMoonTexture(p);
+  initStars();
 }
 
 /**
- * Render the cached landscape and dynamic water effects.
+ * Render the landscape with day and night illumination.
  */
-export function drawLandscape(p, seasonState) {
-  const landscape = getCachedLandscape(seasonState.currentSeason);
+export function drawLandscape(
+  p,
+  seasonState,
+  dayNightState,
+  weatherState,
+  wind
+) {
+  const landscape = getCachedLandscape(
+    seasonState.currentSeason
+  );
 
-  // Render the static seasonal background.
-  p.image(landscape.background, 0, 0);
+  const { daylight, nightlight } = dayNightState;
 
-  // Render the animated mountain and forest reflection.
+  // Render the daytime sky.
+  p.image(landscape.sky, 0, 0);
+
+  // Blend the nighttime sky over the daytime sky.
+  drawNightSky(p, nightlight);
+
+  // Render celestial objects behind the landscape.
+  drawStars(p, nightlight);
+  drawSun(p, seasonState, daylight);
+  drawMoon(p, nightlight);
+
+  // Apply lighting at draw time; cached geometry remains unchanged.
+  const ctx = p.drawingContext;
+  ctx.save();
+  const brightness = 1 - nightlight * 0.64;
+  const saturation = 1 - nightlight * 0.3;
+  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
+
+  // Render mountains, forest, lake and their mirrored image.
+  p.image(landscape.distant, 0, 0);
+  p.image(landscape.lake, 0, 0);
   drawReflection(p, landscape.distant);
+  ctx.restore();
 
-  // Render animated water ripples.
+  // Surface ripples remain visible but become subtler at night.
+  ctx.save();
+  ctx.globalAlpha = 1 - nightlight * 0.5;
   drawWaterRipples(p);
+  ctx.restore();
+
+  // Reflection streaks widen and shimmer toward the foreground.
+  drawWaterLight(p, dayNightState, weatherState, wind);
 }
 
 /**
@@ -45,9 +101,11 @@ export function resizeLandscape(p) {
 }
 
 /**
- * Release landscape resources.
+ * Release landscape and celestial resources.
  */
 export function destroyLandscape() {
+  destroyMoonTexture();
+  destroyStars();
   destroyLandscapeCache();
   destroyWaterRipples();
 }

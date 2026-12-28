@@ -158,11 +158,25 @@ export function updateClouds(
 /**
  * Render all cloud instances.
  */
-export function drawClouds(p) {
+export function drawClouds(p, dayNightState = { nightlight: 0 }) {
   const weatherProfile = getCloudWeather();
+  if (!weatherProfile) return;
 
+  const nightlight = dayNightState.nightlight;
+  const illuminatedProfile = nightlight > 0
+    ? {
+        ...weatherProfile,
+        color: weatherProfile.color.map((channel, index) =>
+          Math.max(0, channel * (1 - nightlight * 0.67) +
+            [1, 4, 12][index] * nightlight)
+        ),
+        opacity: weatherProfile.opacity * (1 - nightlight * 0.1),
+      }
+    : weatherProfile;
+
+  // Cloud geometry and weather profiles remain unchanged.
   for (const cloud of clouds) {
-    cloud.draw(p, weatherProfile);
+    cloud.draw(p, illuminatedProfile);
   }
 }
 
