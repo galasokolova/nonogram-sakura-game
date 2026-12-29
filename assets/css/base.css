@@ -1,0 +1,168 @@
+/* ==================================================
+   Design System
+   ================================================== */
+
+:root {
+  /* Color palette */
+  --color-ink: #2b2825;
+  --color-paper: #f5efe4;
+  --color-stone: #c8bba8;
+  --color-beige: #dfd0b9;
+  --color-gold: #b49a65;
+  --color-vermilion: #a63d32;
+  --color-moss: #596b50;
+  --color-moss-dark: #43533c;
+
+  /* Interface surfaces */
+  --surface-paper: rgba(245, 239, 228, 0.88);
+  --surface-hover: rgba(255, 249, 239, 0.96);
+
+  /* Typography */
+  --font-display: 'Night in Tokyo', sans-serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+
+  /* Layout */
+  --radius-small: 4px;
+  --radius-medium: 6px;
+
+  /* Animation */
+  --transition-fast: 200ms ease;
+
+  /* Shadows */
+  --shadow-default: 0 3px 12px rgba(43, 40, 37, 0.12);
+  --shadow-hover: 0 5px 12px rgba(43, 40, 37, 0.18);
+  --shadow-active: 0 2px 6px rgba(43, 40, 37, 0.2);
+
+  /* Puzzle board */
+  --board-background: #f5efe4;
+
+  /* Puzzle hints */
+  --hint-font: 24px Arial, sans-serif;
+  --hint-color: #3b342d;
+  --hint-bg: #dfd0b9;
+  --hint-border: #ad9d85;
+  --hint-solved: #958b7c;
+}
+
+/* ==================================================
+   Custom Fonts
+   ================================================== */
+
+@font-face {
+  font-family: 'Night in Tokyo';
+  src: url('../fonts/night-in-tokyo/NightinTokyo.ttf')
+    format('truetype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Night in Tokyo';
+  src: url('../fonts/night-in-tokyo/NightinTokyo-Bold.ttf')
+    format('truetype');
+  font-weight: bold;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ==================================================
+   Base Styles
+   ================================================== */
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--color-ink);
+  text-align: center;
+}
+
+button {
+  font: inherit;
+  box-sizing: border-box;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 4px;
+}
+
+/* ==================================================
+   Application Layers
+   ================================================== */
+
+#nature-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+#nature-layer canvas {
+  display: block;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+#global-controls {
+  position: fixed;
+  z-index: 2;
+}
+
+.screen {
+  padding: 20px;
+}
+
+/* ==================================================
+   Typography
+   ================================================== */
+
+h1 {
+  font-family: var(--font-display);
+  color: var(--color-ink);
+  font-weight: bold;
+  text-align: center;
+  text-shadow: none;
+}
+
+.main-title {
+  font-size: clamp(5rem, 14vw, 14rem);
+  line-height: 0.9;
+  letter-spacing: 0.06em;
+  margin: 0;
+}
+
+.app-subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2.5vw, 2.5rem);
+  letter-spacing: 0.12em;
+  color: var(--color-ink);
+  margin: 8px 0 0;
+}
+
+.app-subtitle::after {
+  content: '';
+  display: block;
+  width: 90px;
+  height: 2px;
+  background: var(--color-vermilion);
+  margin: 24px auto 0;
+}
+
+.level-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 4rem);
+  color: var(--color-ink);
+  margin: 0 0 28px;
+}
+

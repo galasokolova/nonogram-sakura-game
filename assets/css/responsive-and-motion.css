@@ -1,0 +1,80 @@
+/* ==================================================
+   Responsive Design
+   ================================================== */
+
+@media (max-width: 767px) {
+  :root {
+    --hint-font: 10px Arial, sans-serif;
+  }
+}
+
+@media (max-width: 600px) {
+  .screen {
+    padding: 16px;
+  }
+
+  .main-title {
+    font-size: clamp(3rem, 15vw, 5rem);
+  }
+
+  .app-subtitle {
+    letter-spacing: 0.06em;
+  }
+
+  .level-title {
+    padding-inline: 48px;
+  }
+
+  .navigation-controls {
+    top: 12px;
+    left: 12px;
+    gap: 6px;
+  }
+
+  .back-button,
+  .home-button {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+  }
+
+  #toolbar {
+    gap: 4px;
+  }
+
+  .toolbar-button {
+    width: 44px;
+    height: 40px;
+    font-size: 20px;
+  }
+
+  .toolbar-button svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* ==================================================
+   Reduced Motion Accessibility
+   ================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .main-button,
+  .toolbar-button,
+  .back-button,
+  .home-button {
+    transition: none;
+  }
+
+  .main-button:hover,
+  .toolbar-button:hover,
+  .back-button:hover,
+  .home-button:hover,
+  .main-button:active,
+  .toolbar-button:active,
+  .back-button:active,
+  .home-button:active {
+    transform: none;
+  }
+}
+

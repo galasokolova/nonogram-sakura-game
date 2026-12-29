@@ -1,0 +1,77 @@
+/* ==================================================
+   Game Layout and Canvas
+   ================================================== */
+
+.game-layout {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+#app canvas {
+  display: block;
+  flex-shrink: 0;
+
+  background: var(--board-background);
+  box-shadow: 0 4px 16px rgba(43, 40, 37, 0.15);
+}
+
+/* ==================================================
+   Toolbar
+   ================================================== */
+
+#toolbar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  flex-shrink: 0;
+
+  gap: 8px;
+  margin-top: 0;
+}
+
+.toolbar-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 60px;
+  height: 48px;
+
+  padding: 0;
+
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.toolbar-button svg {
+  display: block;
+  width: 26px;
+  height: 26px;
+
+  pointer-events: none;
+}
+
+/* Selected tool */
+
+.toolbar-button.active-tool {
+  color: var(--color-paper);
+  background: var(--color-moss);
+  border-color: var(--color-moss-dark);
+
+  box-shadow: var(--shadow-active);
+}
+
+.toolbar-button.active-tool:hover {
+  color: var(--color-paper);
+  background: var(--color-moss-dark);
+  border-color: var(--color-moss-dark);
+}
+
+.toolbar-button.active-tool:active {
+  background: var(--color-moss-dark);
+}
+

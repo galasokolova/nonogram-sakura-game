@@ -1,0 +1,140 @@
+/* ==================================================
+   Day / Night Controls and Interface Contrast
+   ================================================== */
+
+.time-section {
+  margin-top: 16px;
+}
+
+.time-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.time-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 6px 8px;
+  color: var(--color-ink);
+  background: rgba(245, 239, 228, 0.45);
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-small);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.time-kanji {
+  font-family: 'Yu Mincho', 'MS Mincho', serif;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.time-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+}
+
+.time-button.active-time {
+  color: var(--color-paper);
+  background: var(--color-moss);
+  border-color: var(--color-moss-dark);
+}
+
+.time-button:focus-visible {
+  outline: 2px solid var(--color-moss);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .time-button:hover {
+    border-color: var(--color-moss);
+    transform: translateY(-2px);
+  }
+}
+
+/* The HTML interface is separate from the p5.js nature canvas. */
+#nature-panel,
+#season-indicator,
+.main-title,
+.app-subtitle,
+.level-title,
+.panel-section-title,
+.nature-mode-status,
+.season-button,
+.weather-button,
+.time-button,
+.nature-mode-button {
+  transition:
+    color 4s ease,
+    background-color 4s ease,
+    border-color 4s ease;
+}
+
+html[data-time-of-day='night'] #nature-panel {
+  color: #f5efe4;
+  background: rgba(16, 25, 43, 0.82);
+  border-color: rgba(208, 216, 229, 0.55);
+}
+
+html[data-time-of-day='night'] .panel-section,
+html[data-time-of-day='night'] .nature-mode-switch {
+  border-color: rgba(208, 216, 229, 0.42);
+}
+
+html[data-time-of-day='night'] .nature-mode-status,
+html[data-time-of-day='night'] #season-indicator,
+html[data-time-of-day='night'] .main-title,
+html[data-time-of-day='night'] .app-subtitle,
+html[data-time-of-day='night'] .level-title {
+  color: #f5efe4;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+html[data-time-of-day='night'] .season-button,
+html[data-time-of-day='night'] .weather-button,
+html[data-time-of-day='night'] .time-button,
+html[data-time-of-day='night'] .nature-mode-button {
+  color: #f4f1eb;
+  background: rgba(46, 61, 82, 0.85);
+  border-color: rgba(208, 216, 229, 0.42);
+}
+
+html[data-time-of-day='night'] .season-button.active-season,
+html[data-time-of-day='night'] .weather-button.active-weather,
+html[data-time-of-day='night'] .time-button.active-time,
+html[data-time-of-day='night'] .nature-mode-button.active-mode {
+  color: #151f32;
+  background: #e4d7b9;
+  border-color: #f2e7d2;
+}
+
+html[data-time-of-day='night'] .nature-mode-switch {
+  background: rgba(20, 33, 54, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .time-button,
+  #nature-panel,
+  #season-indicator,
+  .main-title,
+  .app-subtitle,
+  .level-title,
+  .panel-section-title,
+  .nature-mode-status,
+  .season-button,
+  .weather-button,
+  .nature-mode-button {
+    transition: none;
+  }
+}
+
