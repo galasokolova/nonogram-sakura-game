@@ -21,10 +21,6 @@ import {
   syncWeatherWithSeason,
 } from '../nature/weather/weatherController.js';
 
-import {
-  applySmartSelection,
-} from '../nature/smart/smartSelection.js';
-
 const SEASON_LABELS = {
   spring: {
     name: 'Spring',
@@ -254,9 +250,6 @@ export function initNaturePanel() {
           natureControlMode: mode,
         });
 
-        if (mode === 'smart') {
-          applySmartSelection();
-        }
       },
       { signal }
     );
