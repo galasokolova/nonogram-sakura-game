@@ -1,19 +1,9 @@
-export const snake = {
-  rows: 5,
-  cols: 5,
-  solution: [
-    [1, 1, 1, 1, 1],
-    [1, 0, 0, 0, 0],
-    [1, 1, 1, 1, 1],
-    [0, 0, 0, 0, 1],
-    [1, 1, 1, 1, 1],
-  ],
-  rowHints: [[5], [1], [5], [1], [5]],
-  colHints: [
-    [3, 1],
-    [1, 1, 1],
-    [1, 1, 1],
-    [1, 1, 1],
-    [1, 3],
-  ],
-};
+import { createLevel } from '../../../utils/levelFactory.js';
+
+export const snake = createLevel([
+  [1, 1, 1, 1, 1],
+  [1, 0, 0, 0, 0],
+  [1, 1, 1, 1, 1],
+  [0, 0, 0, 0, 1],
+  [1, 1, 1, 1, 1],
+]);
