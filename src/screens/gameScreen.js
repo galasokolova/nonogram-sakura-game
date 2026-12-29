@@ -1,11 +1,11 @@
 import { CELL } from '../config/constants.js';
 import { formatLevelTitle } from '../utils/levelLoader.js';
-import { createBackButton } from '../view/backButton.js';
+import { createNavigationControls } from '../view/navigationControls.js';
 
 /**
  * Render the game screen.
  */
-export function renderGameScreen(container, levelId, onBack) {
+export function renderGameScreen(container, levelId, onBack, onHome) {
   container.innerHTML = `
     <section class="screen" id="game-screen">
 
@@ -110,5 +110,5 @@ export function renderGameScreen(container, levelId, onBack) {
 
   container
     .querySelector('.screen')
-    .prepend(createBackButton(onBack));
+    .prepend(createNavigationControls(onBack, onHome));
 }

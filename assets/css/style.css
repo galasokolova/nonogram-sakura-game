@@ -191,7 +191,8 @@ h1 {
 
 .main-button,
 .toolbar-button,
-.back-button {
+.back-button,
+.home-button  {
   color: var(--color-ink);
   background: var(--surface-paper);
 
@@ -215,7 +216,8 @@ h1 {
 @media (hover: hover) {
   .main-button:hover,
   .toolbar-button:hover,
-  .back-button:hover {
+  .back-button:hover,
+  .home-button:hover {
     color: var(--color-moss-dark);
     background: var(--surface-hover);
     border-color: var(--color-moss);
@@ -230,7 +232,8 @@ h1 {
 
 .main-button:active,
 .toolbar-button:active,
-.back-button:active {
+.back-button:active,
+.home-button:active {
   transform: scale(0.95);
   background: var(--color-beige);
   box-shadow: none;
@@ -257,15 +260,22 @@ h1 {
 }
 
 /* ==================================================
-   Back Navigation Button
+   Screen Navigation Controls
    ================================================== */
 
-.back-button {
+.navigation-controls {
   position: fixed;
   top: 24px;
   left: 24px;
   z-index: 10;
 
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-button,
+.home-button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -275,7 +285,8 @@ h1 {
   padding: 12px;
 }
 
-.back-button svg {
+.back-button svg,
+.home-button svg {
   display: block;
   width: 100%;
   height: 100%;
@@ -386,10 +397,14 @@ h1 {
     padding-inline: 48px;
   }
 
-  .back-button {
+  .navigation-controls {
     top: 12px;
     left: 12px;
+    gap: 6px;
+  }
 
+  .back-button,
+  .home-button {
     width: 44px;
     height: 44px;
     padding: 10px;
@@ -418,16 +433,19 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   .main-button,
   .toolbar-button,
-  .back-button {
+  .back-button,
+  .home-button {
     transition: none;
   }
 
   .main-button:hover,
   .toolbar-button:hover,
   .back-button:hover,
+  .home-button:hover,
   .main-button:active,
   .toolbar-button:active,
-  .back-button:active {
+  .back-button:active,
+  .home-button:active {
     transform: none;
   }
 }

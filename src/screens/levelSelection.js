@@ -1,5 +1,5 @@
 import { getAvailableLevels } from '../utils/levelLoader.js';
-import { createBackButton } from '../view/backButton.js';
+import { createNavigationControls } from '../view/navigationControls.js';
 
 /**
  * Create a reusable menu button.
@@ -19,7 +19,13 @@ function createMenuButton(label, onClick) {
 /**
  * Render the puzzle size selection screen.
  */
-export function renderSizeSelection(container, category, onSelectSize, onBack) {
+export function renderSizeSelection(
+    container,
+    category,
+    onSelectSize,
+    onBack,
+    onHome
+  ) {
   const levels = getAvailableLevels().filter(
     (level) => level.category === category
   );
@@ -46,8 +52,8 @@ export function renderSizeSelection(container, category, onSelectSize, onBack) {
   }
 
   container
-  .querySelector('.screen')
-  .prepend(createBackButton(onBack));
+    .querySelector('.screen')
+    .prepend(createNavigationControls(onBack, onHome));
 }
 
 /**
@@ -58,7 +64,8 @@ export function renderLevelSelection(
   category,
   size,
   onSelectLevel,
-  onBack
+  onBack,
+  onHome
 ) {
   const levels = getAvailableLevels().filter(
     (level) => level.category === category && level.size === size
@@ -85,6 +92,6 @@ export function renderLevelSelection(
   }
 
   container
-  .querySelector('.screen')
-  .prepend(createBackButton(onBack));
+    .querySelector('.screen')
+    .prepend(createNavigationControls(onBack, onHome));
 }
