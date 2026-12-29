@@ -1,12 +1,17 @@
 import { CELL } from '../config/constants.js';
 import { config } from '../config/config.js';
+import { startVictoryCelebration } from '../effects/victoryCelebration.js';
 
 let activeOverlay = null;
+let stopCelebration = null;
 
 /**
  * Close the active victory popup.
  */
 export function closeWinPopup() {
+  stopCelebration?.();
+  stopCelebration = null;
+
   if (activeOverlay) {
     activeOverlay.remove();
     activeOverlay = null;
@@ -18,7 +23,7 @@ export function showWinPopup(level, userBoard) {
 
   const { winPopup } = config;
 
-  // Затемнённый фон
+  // Faded background
   const overlay = document.createElement('div');
   activeOverlay = overlay;
   overlay.style.position = 'fixed';
@@ -44,13 +49,13 @@ export function showWinPopup(level, userBoard) {
   modal.style.alignItems = 'center';
   modal.style.gap = winPopup.modal.gap;
 
-  // Заголовок
+  // Text
   const title = document.createElement('h2');
   title.textContent = '🎉 Well done! 🎉';
   title.style.margin = '0';
   modal.appendChild(title);
 
-  // Мини-канвас
+  // Mini-canvas
   const canvas = document.createElement('canvas');
   const cellSize = winPopup.cellSize;
   canvas.width = level.cols * cellSize;
@@ -68,7 +73,7 @@ export function showWinPopup(level, userBoard) {
   }
   modal.appendChild(canvas);
 
-  // Кнопка закрытия
+  // Close button
   const btn = document.createElement('button');
   btn.textContent = 'Close';
   Object.assign(btn.style, {
@@ -84,4 +89,6 @@ export function showWinPopup(level, userBoard) {
 
   overlay.appendChild(modal);
   document.body.appendChild(overlay);
+
+  stopCelebration = startVictoryCelebration(overlay);
 }
