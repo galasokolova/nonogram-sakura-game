@@ -33,6 +33,13 @@ export function initApp() {
   }
 
   /**
+   * Navigate directly to the main menu.
+   */
+  function goHome() {
+    navigate('/');
+  }
+
+  /**
    * Render the size selection screen.
    */
   function showSizeSelection(category) {
@@ -40,7 +47,8 @@ export function initApp() {
       container,
       category,
       (size) => navigate(`/levels/${category}/${size}`),
-      () => navigate('/')
+      goHome,
+      goHome
     );
   }
 
@@ -53,7 +61,8 @@ export function initApp() {
       category,
       size,
       (levelId) => navigate(`/game/${levelId}`),
-      () => navigate(`/sizes/${category}`)
+      () => navigate(`/sizes/${category}`),
+      goHome
     );
   }
 
@@ -96,9 +105,12 @@ export function initApp() {
         return;
       }
 
-      renderGameScreen(container, levelId, () => {
-        navigate(`/levels/${category}/${size}`);
-      });
+      renderGameScreen(
+        container,
+        levelId,
+        () => navigate(`/levels/${category}/${size}`),
+        goHome
+      );
 
       initGame(level);
     } catch (error) {
