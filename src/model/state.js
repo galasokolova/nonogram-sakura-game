@@ -19,7 +19,7 @@ let state = {
   },
 
   audio: {
-    muted: false,
+    muted: true,
     volume: 0.5,
   },
 
