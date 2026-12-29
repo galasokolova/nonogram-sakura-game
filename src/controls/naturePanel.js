@@ -174,8 +174,13 @@ export function initNaturePanel() {
         </svg>
         Gestures
       </div>
-      <div class="smart-gesture"><span aria-hidden="true">↔</span> Swipe left / right: Season</div>
-      <div class="smart-gesture"><span aria-hidden="true">↕</span> Swipe up / down: Day / Night</div>
+      <div class="smart-gesture"><span>0</span> fingers — Night</div>
+      <div class="smart-gesture"><span>1</span> finger — Winter</div>
+      <div class="smart-gesture"><span>2</span> fingers — Spring</div>
+      <div class="smart-gesture"><span>3</span> fingers — Summer</div>
+      <div class="smart-gesture"><span>4</span> fingers — Autumn</div>
+      <div class="smart-gesture"><span>5</span> fingers — Day</div>
+
       <div class="smart-instruction-title smart-voice-title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
           <rect x="9" y="2" width="6" height="13" rx="3"/>
@@ -183,8 +188,15 @@ export function initNaturePanel() {
         </svg>
         Say:
       </div>
-      <div>Snow · Rain · Storm · Wind · Clear</div>
-      <p class="smart-help-note">Gesture and voice controls are coming soon.</p>
+      <div class="smart-gesture">Snow — Winter</div>
+      <div class="smart-gesture">Rain — Spring, Summer, Autumn</div>
+      <div class="smart-gesture">Storm — Spring, Summer, Autumn</div>
+      <div class="smart-gesture">Wind — All seasons</div>
+      <div class="smart-gesture">Clear — All seasons</div>
+
+      <p class="smart-help-note">
+        Allow camera and microphone access when prompted.
+      </p>
     </section>
   `;
 
