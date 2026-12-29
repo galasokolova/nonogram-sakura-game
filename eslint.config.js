@@ -23,7 +23,11 @@ export default [
 
   // Node.js configuration and test files
   {
-    files: ['*.config.js', 'tests/**/*.js'],
+    files: [
+      '*.config.js',
+      'tests/**/*.js',
+      'scripts/**/*.js',
+    ],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
