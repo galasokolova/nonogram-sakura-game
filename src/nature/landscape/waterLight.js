@@ -1,7 +1,8 @@
+import { glow } from '../../gpu/glow.js';
 import { landscapeConfig } from './landscapeConfig.js';
 import { dayNightConfig } from '../dayNight/dayNightConfig.js';
 
-const STREAK_COUNT = 110;
+const STREAK_COUNT = 120;
 
 function fract(value) {
   return value - Math.floor(value);
@@ -25,7 +26,6 @@ function weatherVisibility(weatherState = {}) {
 function drawStreaks(p, intensity, color, time, wind, salt) {
   if (intensity < 0.005) return;
 
-  const ctx = p.drawingContext;
   const width = p.width;
   const horizonY = p.height * landscapeConfig.horizon;
   const lakeHeight = p.height - horizonY;
@@ -41,32 +41,40 @@ function drawStreaks(p, intensity, color, time, wind, salt) {
     const phase = randomAt(index, salt + 3) * Math.PI * 2;
 
     const flow = Math.sin(time * (0.55 + randomWidth) + phase);
-    const shimmer = 0.5 + 0.5 * Math.sin(time * (1.3 + randomWidth * 2) + phase);
-    const center = centerX + randomSide * radius +
+    const shimmer =
+      0.5 + 0.5 * Math.sin(time * (1.3 + randomWidth * 2) + phase);
+    const center =
+      centerX +
+      randomSide * radius +
       flow * width * (0.002 + 0.008 * perspective) * (1 + wind);
 
     const streakWidth = Math.min(
       radius * 1.25,
-      width * (0.004 + 0.072 * perspective) * (0.35 + randomWidth)
+      width * (0.004 + 0.072 * perspective) * (0.35 + randomWidth),
     );
-    const thickness = Math.max(0.65, (0.65 + 1.6 * perspective) * p.height / 900);
-    const y = horizonY + depth * lakeHeight + Math.sin(time + phase) * 1.5 * perspective;
-    const alpha = Math.min(0.92, intensity *
-      (0.08 + 0.65 * shimmer) * (0.6 + 0.4 * perspective));
-
-    // Fades at both ends; a narrow glowing center remains visible.
-    const gradient = ctx.createLinearGradient(
-      center - streakWidth / 2, y,
-      center + streakWidth / 2, y
+    const thickness = Math.max(
+      0.65,
+      ((0.65 + 1.6 * perspective) * p.height) / 900,
     );
-    gradient.addColorStop(0, `rgba(${color}, 0)`);
-    gradient.addColorStop(0.35, `rgba(${color}, ${alpha * 0.55})`);
-    gradient.addColorStop(0.5, `rgba(${color}, ${alpha})`);
-    gradient.addColorStop(0.7, `rgba(${color}, ${alpha * 0.45})`);
-    gradient.addColorStop(1, `rgba(${color}, 0)`);
+    const y =
+      horizonY +
+      depth * lakeHeight +
+      Math.sin(time + phase) * 1.5 * perspective;
+    const alpha = Math.min(
+      0.92,
+      intensity * (0.08 + 0.65 * shimmer) * (0.6 + 0.4 * perspective),
+    );
 
-    ctx.fillStyle = gradient;
-    ctx.fillRect(center - streakWidth / 2, y, streakWidth, thickness);
+    glow(
+      p,
+      color,
+      false,
+      center - streakWidth / 2,
+      y,
+      streakWidth,
+      thickness,
+      alpha,
+    );
   }
 }
 
@@ -92,7 +100,7 @@ export function drawWaterLight(p, dayNightState, weatherState = {}, wind = 0) {
     '255, 242, 195',
     time,
     wind,
-    14
+    14,
   );
 
   drawStreaks(
@@ -101,7 +109,7 @@ export function drawWaterLight(p, dayNightState, weatherState = {}, wind = 0) {
     '216, 228, 255',
     time,
     wind,
-    67
+    67,
   );
 
   ctx.restore();

@@ -28,13 +28,13 @@ export const rainConfig = {
     maxSpeed: 0.95,
 
     minLength: 0.008,
-    maxLength: 0.05,
+    maxLength: 0.028,
 
-    minWeight: 0.2,
-    maxWeight: 1.1,
+    minWeight: 0.5,
+    maxWeight: 1.5,
 
-    minOpacity: 50,
-    maxOpacity: 100,
+    minOpacity: 45,
+    maxOpacity: 150,
   },
 
   wind: {
@@ -42,7 +42,7 @@ export const rainConfig = {
     strongDrift: 0.35,
   },
 
-  color: [161, 177, 194],
+  color: [205, 220, 235],
 
   ripples: {
     seed: 932,

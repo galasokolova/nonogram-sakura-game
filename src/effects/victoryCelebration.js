@@ -1,3 +1,4 @@
+import {screen} from '../gpu/device.js';
 import { getState } from '../model/state.js';
 import { getSeasonState } from '../nature/seasons/seasonEngine.js';
 
@@ -344,7 +345,7 @@ export function startVictoryCelebration(container) {
     zIndex: '1',
   });
 
-  const ctx = canvas.getContext('2d');
+  const ctx = screen(canvas);
 
   if (!ctx) {
     return () => {};

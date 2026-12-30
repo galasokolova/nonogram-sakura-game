@@ -3,17 +3,9 @@ import { generateTreeGeometry } from './treeGeometry.js';
 import { generateTreeBarkDetails } from './barkDetails.js';
 import { createFloatingParticles } from './floatingParticles.js';
 
-import {
-  initTreeCache,
-  getCachedTree,
-  destroyTreeCache,
-} from './treeCache.js';
+import { initTreeCache, getCachedTree, destroyTreeCache } from './treeCache.js';
 
-import {
-  initSnowCache,
-  getCachedSnow,
-  destroySnowCache,
-} from './snowCache.js';
+import { initSnowCache, getCachedSnow, destroySnowCache } from './snowCache.js';
 
 import { generateTreeClusters } from './blossom/blossomDistribution.js';
 import { generateTreeBlossoms } from './blossom/blossomSpots.js';
@@ -61,25 +53,17 @@ export function initSakura(p) {
   blossomClusters = generateTreeBlossoms(clusters);
 
   initTreeCache(p, geometry, barkDetails);
-  initSnowCache(p, branches);
-  initBlossomCache(p, blossomClusters);
 
   for (const season of FOLIAGE_SEASONS) {
-    const seasonalClusters = generateTreeFoliage(
-      branches,
-      season
-    );
+    const seasonalClusters = generateTreeFoliage(branches, season);
 
     foliageClusters.set(season, seasonalClusters);
-
-    initFoliageCache(
-      p,
-      season,
-      seasonalClusters
-    );
   }
 
-  drawParticles = createSeasonalParticles(blossomClusters, foliageClusters.get('autumn'));
+  drawParticles = createSeasonalParticles(
+    blossomClusters,
+    foliageClusters.get('autumn'),
+  );
   drawFloatingParticles = createFloatingParticles();
 }
 
@@ -91,16 +75,25 @@ export function drawSakura(
   seasonState,
   dt,
   wind,
-  dayNightState = { nightlight: 0 }
+  dayNightState = { nightlight: 0 },
 ) {
   const season = seasonState.currentSeason;
 
+  const palette = SEASON_PALETTES[season].sakura;
+  if (palette.snow.coverage && !getCachedSnow())
+    initSnowCache(
+      p,
+      geometry.map((x) => x.branch),
+    );
+  if (palette.blossom.coverage && !getCachedBlossoms())
+    initBlossomCache(p, blossomClusters);
+  if (foliageClusters.has(season) && !getCachedFoliage(season))
+    initFoliageCache(p, season, foliageClusters.get(season));
   const treeBuffer = getCachedTree();
   const snowBuffer = getCachedSnow();
   const blossomBuffer = getCachedBlossoms();
   const foliageBuffer = getCachedFoliage(season);
 
-  const palette = SEASON_PALETTES[season].sakura;
   const nightlight = dayNightState.nightlight;
 
   p.push();
@@ -111,26 +104,31 @@ export function drawSakura(
   ctx.save();
   const brightness = 1 - nightlight * 0.51;
   const saturation = 1 - nightlight * 0.24;
-  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
+  p.light(brightness, saturation);
 
   if (treeBuffer) {
-    p.image(treeBuffer, 0, 0);
+    p.lit(treeBuffer);
   }
 
   if (snowBuffer && palette.snow.coverage > 0) {
-    p.image(snowBuffer, 0, 0);
+    p.lit(snowBuffer);
   }
 
   if (blossomBuffer && palette.blossom.coverage > 0) {
-    p.image(blossomBuffer, 0, 0);
+    p.lit(blossomBuffer);
   }
 
   if (foliageBuffer) {
-    p.image(foliageBuffer, 0, 0);
+    p.lit(foliageBuffer);
   }
 
-  drawFloatingParticles(p, season, dt, wind);
-  drawParticles(p, season, dt, wind);
+  const layer = (p.createParticleLayer ??= p.createGraphics(p.width, p.height));
+  if (layer.width !== p.width || layer.height !== p.height)
+    layer.resizeCanvas(p.width, p.height);
+  layer.clear();
+  drawFloatingParticles(layer, season, dt, wind);
+  drawParticles(layer, season, dt, wind);
+  p.lit(layer);
   ctx.restore();
   p.pop();
 }
@@ -141,16 +139,9 @@ export function drawSakura(
 export function resizeSakura(p) {
   initTreeCache(p, geometry, barkDetails);
 
-  const branches = geometry.map(
-    ({ branch }) => branch
-  );
-
-  initSnowCache(p, branches);
-  initBlossomCache(p, blossomClusters);
-
-  for (const [season, clusters] of foliageClusters) {
-    initFoliageCache(p, season, clusters);
-  }
+  destroySnowCache();
+  destroyBlossomCache();
+  destroyFoliageCache();
 }
 
 /**

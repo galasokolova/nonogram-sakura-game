@@ -1,3 +1,4 @@
+import {screen} from '../gpu/device.js';
 import { getCellSize } from './grid.js';
 import { getGridOffsets } from '../utils/offsets.js';
 
@@ -14,11 +15,9 @@ export function initCanvas() {
     throw new Error('Nonogram canvas not found.');
   }
 
-  const context = element.getContext('2d');
+  const context = screen(element);
 
-  if (!context) {
-    throw new Error('Unable to initialize the 2D rendering context.');
-  }
+
 
   canvas = element;
   ctx = context;
@@ -53,6 +52,7 @@ export function resizeCanvas(level) {
  * Release references to the game canvas.
  */
 export function destroyCanvas() {
+  ctx?.dispose();
   canvas = null;
   ctx = null;
 }

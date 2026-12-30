@@ -4,7 +4,7 @@ import { landscapeConfig } from '../../landscape/landscapeConfig.js';
 const lightningConfig = {
   color: [255, 255, 220],
 
-  duration: 0.25,
+  duration: 0.3,
 
   initialDelay: [2, 4],
   interval: [8, 16],
@@ -22,7 +22,7 @@ const lightningConfig = {
   branchWidth: 0.9,
   secondaryWidth: 0.5,
 
-  flashOpacity: 50,
+  flashOpacity: 45,
 };
 
 let strike = null;

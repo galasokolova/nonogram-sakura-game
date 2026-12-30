@@ -1,3 +1,4 @@
+import {screen} from '../gpu/device.js';
 import { CELL } from '../config/constants.js';
 import { config } from '../config/config.js';
 import { startVictoryCelebration } from '../effects/victoryCelebration.js';
@@ -70,7 +71,7 @@ function showPicturePopup(level, board, heading) {
   canvas.height = level.rows * cellSize;
   canvas.style.display = 'block';
 
-  const ctx = canvas.getContext('2d');
+  const ctx = screen(canvas);
 
   for (let r = 0; r < level.rows; r++) {
     for (let c = 0; c < level.cols; c++) {

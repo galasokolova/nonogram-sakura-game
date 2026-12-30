@@ -7,35 +7,28 @@ import {
 
 const landscapeCache = new Map();
 
-/**
- * Generate and cache all seasonal landscapes.
- */
+let renderer;
 export function initLandscapeCache(p) {
-  for (const season of SEASONS) {
-    const palette = SEASON_PALETTES[season];
-
-    const existingLandscape = landscapeCache.get(season);
-
-    const landscape = generateSeasonalLandscape(p, palette, existingLandscape);
-
-    landscapeCache.set(season, landscape);
-  }
+  destroyLandscapeCache();
+  renderer = p;
 }
-
-/**
- * Retrieve a cached seasonal landscape.
- */
 export function getCachedLandscape(season) {
+  if (!SEASONS.includes(season)) throw Error('Unknown season');
   if (!landscapeCache.has(season)) {
-    throw new Error(`Seasonal landscape is not cached: ${season}`);
+    // Limit memory on high resolution screens.
+    const limit = renderer.width * renderer.height > 2500000 ? 1 : 2;
+    if (landscapeCache.size >= limit) {
+      const key = landscapeCache.keys().next().value;
+      destroySeasonalLandscape(landscapeCache.get(key));
+      landscapeCache.delete(key);
+    }
+    landscapeCache.set(
+      season,
+      generateSeasonalLandscape(renderer, SEASON_PALETTES[season]),
+    );
   }
-
   return landscapeCache.get(season);
 }
-
-/**
- * Release all cached graphics resources.
- */
 export function destroyLandscapeCache() {
   for (const landscape of landscapeCache.values()) {
     destroySeasonalLandscape(landscape);

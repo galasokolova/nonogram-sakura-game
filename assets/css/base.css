@@ -45,28 +45,6 @@
 }
 
 /* ==================================================
-   Custom Fonts
-   ================================================== */
-
-@font-face {
-  font-family: 'Night in Tokyo';
-  src: url('../fonts/night-in-tokyo/NightinTokyo.ttf')
-    format('truetype');
-  font-weight: normal;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Night in Tokyo';
-  src: url('../fonts/night-in-tokyo/NightinTokyo-Bold.ttf')
-    format('truetype');
-  font-weight: bold;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* ==================================================
    Base Styles
    ================================================== */
 

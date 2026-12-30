@@ -13,25 +13,16 @@ import {
 import { drawReflection } from './reflection.js';
 import { drawWaterLight } from './waterLight.js';
 
-import {
-  drawSun,
-  drawMoon,
-} from '../dayNight/celestialBodies.js';
+import { drawSun, drawMoon } from '../dayNight/celestialBodies.js';
 
 import {
   initMoonTexture,
   destroyMoonTexture,
 } from '../dayNight/moonTexture.js';
 
-import {
-  initStars,
-  drawStars,
-  destroyStars,
-} from '../dayNight/stars.js';
+import { initStars, drawStars, destroyStars } from '../dayNight/stars.js';
 
-import {
-  drawNightSky,
-} from '../dayNight/nightSky.js';
+import { drawNightSky } from '../dayNight/nightSky.js';
 
 import { landscapeConfig } from './landscapeConfig.js';
 
@@ -59,11 +50,9 @@ export function drawLandscape(
   seasonState,
   dayNightState,
   weatherState,
-  wind
+  wind,
 ) {
-  const landscape = getCachedLandscape(
-    seasonState.currentSeason
-  );
+  const landscape = getCachedLandscape(seasonState.currentSeason);
 
   const { daylight, nightlight } = dayNightState;
 
@@ -87,29 +76,19 @@ export function drawLandscape(
 
   const brightness = 1 - nightlight * 0.64;
   const saturation = 1 - nightlight * 0.3;
-  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
+  p.light(brightness, saturation);
 
   // Render mountains, forest, lake and their mirrored image.
-p.image(landscape.distant, 0, 0);
-p.image(landscape.lake, 0, 0);
-
-ctx.restore();
-
-// Reflect the already illuminated clouds.
-drawReflection(
-  p,
-  getCloudBuffer(),
-  landscapeConfig.lake.cloudReflection
-);
-
-  // Render the distant landscape reflection.
-  ctx.save();
-
-  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
-
-  drawReflection(p, landscape.distant);
+  p.lit(landscape.distant);
+  p.lit(landscape.lake);
 
   ctx.restore();
+
+  // Reflect the already illuminated clouds.
+  drawReflection(p, getCloudBuffer(), landscapeConfig.lake.cloudReflection);
+
+  // Reuse the mountain lighting matrix for its reflection.
+  drawReflection(p, landscape.distant);
 
   // Surface ripples remain visible but become subtler at night.
   ctx.save();

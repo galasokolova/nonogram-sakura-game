@@ -1,3 +1,4 @@
+import { glow } from '../../gpu/glow.js';
 import { landscapeConfig } from './landscapeConfig.js';
 
 let ripples = [];
@@ -64,31 +65,16 @@ class WaterRipple {
 
     const color = this.isLight ? lightColor : shadowColor;
 
-    const ctx = p.drawingContext;
-
-    // Create a soft elliptical ripple.
-    ctx.save();
-
-    ctx.translate(x, y);
-    ctx.scale(width / 2, thickness);
-
-    const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-
-    gradient.addColorStop(0, `rgba(${color.join(',')}, ${alpha})`);
-
-    gradient.addColorStop(0.35, `rgba(${color.join(',')}, ${alpha * 0.75})`);
-
-    gradient.addColorStop(0.7, `rgba(${color.join(',')}, ${alpha * 0.2})`);
-
-    gradient.addColorStop(1, `rgba(${color.join(',')}, 0)`);
-
-    ctx.fillStyle = gradient;
-
-    ctx.beginPath();
-    ctx.arc(0, 0, 1, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.restore();
+    glow(
+      p,
+      color,
+      true,
+      x - width / 2,
+      y - thickness,
+      width,
+      2 * thickness,
+      alpha,
+    );
   }
 }
 
@@ -102,7 +88,7 @@ export function initWaterRipples(p) {
 
   ripples = Array.from(
     { length: count },
-    (_, index) => new WaterRipple(p, index)
+    (_, index) => new WaterRipple(p, index),
   );
 }
 
