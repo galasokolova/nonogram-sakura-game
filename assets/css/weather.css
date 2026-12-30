@@ -1,0 +1,108 @@
+/* Weather controls */
+
+.weather-section {
+  margin-top: 16px;
+}
+
+.weather-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.weather-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+
+  min-width: 0;
+  min-height: 64px;
+  padding: 6px 8px;
+
+  color: var(--color-ink);
+  background: rgba(245, 239, 228, 0.45);
+
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-small);
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.weather-kanji {
+  font-family: 'Yu Mincho', 'MS Mincho', serif;
+  font-size: 26px;
+  line-height: 1.2;
+}
+
+.weather-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* Hover state */
+
+@media (hover: hover) {
+  .weather-button:hover {
+    color: var(--color-moss-dark);
+    background: var(--surface-hover);
+    border-color: var(--color-moss);
+
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+/* Pressed state */
+
+.weather-button:active {
+  transform: scale(0.95);
+}
+
+/* Active weather effect */
+
+.weather-button.active-weather {
+  color: var(--color-paper);
+  background: rgba(89, 107, 80, 0.35);
+  border-color: var(--color-moss-dark);
+}
+
+.weather-button.active-weather:hover {
+  background: var(--color-moss-dark);
+}
+
+/* Keyboard navigation */
+
+.weather-button:focus-visible {
+  outline: 2px solid var(--color-moss-dark);
+  outline-offset: 2px;
+}
+
+/* Full-width Clear button in winter */
+
+.weather-button[data-weather='clear']:nth-child(odd):last-child {
+  grid-column: 1 / -1;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-button {
+    transition: none;
+  }
+
+  .weather-button:hover,
+  .weather-button:active {
+    transform: none;
+  }
+}
+

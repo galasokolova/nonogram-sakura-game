@@ -1,0 +1,143 @@
+/* ==================================================
+   Nature Control Panel
+   ================================================== */
+
+#global-controls {
+  top: calc(48px + clamp(2rem, 4vw, 4rem) * 1.2);
+  left: 24px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 24px;
+}
+
+#nature-panel {
+  box-sizing: border-box;
+
+  width: 220px;
+  padding: 18px;
+
+  color: var(--color-ink);
+  background: rgba(245, 239, 228, 0.55);
+
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-medium);
+
+  box-shadow: var(--shadow-default);
+
+  backdrop-filter: blur(2px);
+}
+
+.panel-title {
+  margin: 0 0 18px;
+
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: normal;
+  letter-spacing: 0.06em;
+}
+
+/* Nature Control Mode */
+
+.nature-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+
+  background: rgba(245, 239, 228, 0.35);
+
+  border: 1px solid var(--color-stone);
+  border-radius: var(--radius-medium);
+}
+
+.nature-mode-button {
+  min-height: 36px;
+  padding: 6px 8px;
+
+  font-family: var(--font-body);
+  font-size: 14px;
+
+  color: var(--color-ink);
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+
+  cursor: pointer;
+
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .nature-mode-button:hover {
+    color: var(--color-moss-dark);
+    background: var(--surface-hover);
+    border-color: var(--color-moss);
+  }
+}
+
+.nature-mode-button:active {
+  transform: scale(0.96);
+}
+
+.nature-mode-button.active-mode {
+  color: var(--color-paper);
+  background: var(--color-moss);
+  border-color: var(--color-moss-dark);
+}
+
+.nature-mode-button.active-mode:hover {
+  color: var(--color-paper);
+  background: var(--color-moss-dark);
+}
+
+.nature-mode-button:focus-visible {
+  outline: 2px solid var(--color-moss-dark);
+  outline-offset: 2px;
+}
+
+.nature-mode-status {
+  margin: 0 0 14px;
+
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+
+  color: var(--color-ink);
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nature-mode-button {
+    transition: none;
+  }
+
+  .nature-mode-button:active {
+    transform: none;
+  }
+}
+
+.panel-section {
+  padding-top: 12px;
+  border-top: 1px solid var(--color-stone);
+}
+
+.panel-section-title {
+  margin: 0 0 12px;
+
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: normal;
+
+  text-align: left;
+}
+
