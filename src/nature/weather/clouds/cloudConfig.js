@@ -2,12 +2,12 @@
  * Configuration for procedural cloud generation.
  */
 export const cloudConfig = {
-  seed: 420,
+  seed: 300,
 
-  count: 6,
+  count: 4,
 
   upperClouds: {
-  count: 3,
+  count: 4,
   minY: -0.025,
   maxY: 0.045,
   },
@@ -36,7 +36,7 @@ export const cloudConfig = {
   },
 
   rendering: {
-    layers: 12,
+    layers: 7,
     opacity: 0.65,
   },
 
@@ -55,23 +55,26 @@ export const cloudConfig = {
       opacity: 0.65,
       color: [255, 255, 255],
       colorBlend: 0,
+      density: 1.0,
     },
 
     rain: {
-      widthMultiplier: 1.65,
-      heightMultiplier: 1.8,
+      widthMultiplier: 2.4,
+      heightMultiplier: 2.5,
       speedMultiplier: 1.3,
-      opacity: 0.9,
-      color: [110, 125, 145],
-      colorBlend: 0.8,
+      opacity: 0.95,
+      density: 2.2,
+      color: [95, 110, 130],
+      colorBlend: 0.9,
     },
 
     storm: {
-      widthMultiplier: 3.8,
-      heightMultiplier: 4.0,
+      widthMultiplier: 4.5,
+      heightMultiplier: 4.8,
       speedMultiplier: 2.0,
-      opacity: 1.0,
-      color: [45, 55, 70],
+      opacity: 0.3,
+      density: 4.0,
+      color: [35, 43, 58],
       colorBlend: 1.0,
     },
 
@@ -82,6 +85,7 @@ export const cloudConfig = {
       opacity: 1.0,
       color: [205, 207, 215],
       colorBlend: 0.9,
+      density: 1.0,
     },
   },
 

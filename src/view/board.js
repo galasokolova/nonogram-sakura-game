@@ -1,19 +1,32 @@
 import { ctx } from './canvas.js';
 import { config } from '../config/config.js';
 import { drawCross, drawDot } from './symbols.js';
-import { getCellRect } from '../utils/coords.js';
+import { getGridMetrics } from '../utils/coords.js';
 import { CELL } from '../config/constants.js';
 
+/**
+ * Render the user board using shared grid metrics.
+ */
 export function drawUserBoard(level, board) {
+  const { cellW, cellH, offX, offY } =
+    getGridMetrics(level);
+
+  const w = cellW - config.cellBorderAdjust;
+  const h = cellH - config.cellBorderAdjust;
+
   for (let r = 0; r < level.rows; r++) {
     for (let c = 0; c < level.cols; c++) {
       const value = board[r][c];
 
-      const rect = getCellRect(level, r, c);
-      const x = rect.x + config.cellPadding;
-      const y = rect.y + config.cellPadding;
-      const w = rect.w - config.cellBorderAdjust;
-      const h = rect.h - config.cellBorderAdjust;
+      if (value === CELL.EMPTY) {
+        continue;
+      }
+
+      const x =
+        offX + c * cellW + config.cellPadding;
+
+      const y =
+        offY + r * cellH + config.cellPadding;
 
       drawCellByValue(value, x, y, w, h);
     }

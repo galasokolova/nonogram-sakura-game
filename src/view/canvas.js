@@ -25,19 +25,28 @@ export function initCanvas() {
 }
 
 /**
- * Resize the canvas according to the current level.
+ * Resize the canvas only when its dimensions change.
  */
 export function resizeCanvas(level) {
-  const { width: cellWidth, height: cellHeight } = getCellSize(level);
+  const { width: cellWidth, height: cellHeight } =
+    getCellSize(level);
 
-  const { x: gridOffsetX, y: gridOffsetY } = getGridOffsets(
-    level,
-    cellWidth,
-    cellHeight
-  );
+  const { x: gridOffsetX, y: gridOffsetY } =
+    getGridOffsets(level, cellWidth, cellHeight);
 
-  canvas.width = gridOffsetX + level.cols * cellWidth;
-  canvas.height = gridOffsetY + level.rows * cellHeight;
+  const nextWidth =
+    gridOffsetX + level.cols * cellWidth;
+
+  const nextHeight =
+    gridOffsetY + level.rows * cellHeight;
+
+  if (canvas.width !== nextWidth) {
+    canvas.width = nextWidth;
+  }
+
+  if (canvas.height !== nextHeight) {
+    canvas.height = nextHeight;
+  }
 }
 
 /**

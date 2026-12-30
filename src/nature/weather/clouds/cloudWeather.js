@@ -55,6 +55,7 @@ function createWeatherProfile(seasonState, weatherState) {
       profile.speedMultiplier,
 
     opacity: profile.opacity,
+    density: profile.density,
 
     color: lerpColor(
       seasonalColor,

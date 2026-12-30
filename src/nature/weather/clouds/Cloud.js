@@ -1,14 +1,11 @@
 import { cloudConfig } from './cloudConfig.js';
 
-const MAX_WIDTH_MULTIPLIER =
-  Math.max(
-    ...Object.values(cloudConfig.weatherProfiles).map(
-      (profile) => profile.widthMultiplier
-    )
-  ) * cloudConfig.wind.widthMultiplier;
+const TEXTURE_SIZE = 128;
+const TEXTURE_EXTENT = 1.7;
+const TEXTURE_UPDATE_INTERVAL = 0.5;
 
 /**
- * Represents an animated procedural cloud.
+ * Represents an animated procedural cloud with a cached texture.
  */
 export class Cloud {
   constructor({ x, y, width, height, speed, noiseOffset }) {
@@ -22,6 +19,19 @@ export class Cloud {
     this.noiseOffset = noiseOffset;
 
     this.evolution = 0;
+
+    // Each cloud owns a reusable texture.
+    this.texture = document.createElement('canvas');
+    this.texture.width = TEXTURE_SIZE;
+    this.texture.height = TEXTURE_SIZE;
+
+    this.textureContext = this.texture.getContext('2d');
+
+    // Stagger texture updates across cloud instances.
+    this.textureAge =
+      (noiseOffset % 1) * TEXTURE_UPDATE_INTERVAL;
+
+    this.textureReady = false;
   }
 
   /**
@@ -31,22 +41,18 @@ export class Cloud {
     const speed =
       this.speed * weatherProfile.speedMultiplier;
 
-    this.x += speed * deltaTime;
+    this.x = (this.x + speed * deltaTime) % 1;
 
     this.evolution +=
       cloudConfig.shape.evolutionSpeed * deltaTime;
 
-    const margin = this.width * MAX_WIDTH_MULTIPLIER;
-
-    if (this.x > 1 + margin) {
-      this.x = -margin;
-    }
+    this.textureAge += deltaTime;
   }
 
   /**
    * Generate a noise-based cloud contour.
    */
-  generateContour(p, segments = 80) {
+  generateContour(p, segments = 60) {
     const points = [];
 
     const { noiseScale, roughness } = cloudConfig.shape;
@@ -54,8 +60,8 @@ export class Cloud {
     for (let i = 0; i < segments; i++) {
       const angle = (i / segments) * p.TWO_PI;
 
-      const cosAngle = p.cos(angle);
-      const sinAngle = p.sin(angle);
+      const cosAngle = Math.cos(angle);
+      const sinAngle = Math.sin(angle);
 
       const noiseX =
         this.noiseOffset + cosAngle * noiseScale;
@@ -82,9 +88,84 @@ export class Cloud {
   }
 
   /**
-   * Render the cloud using weather-dependent properties.
+   * Regenerate the cached procedural cloud texture.
+   */
+  updateTexture(p, weatherProfile) {
+    const ctx = this.textureContext;
+
+    const { layers } = cloudConfig.rendering;
+    const { color, opacity, density } = weatherProfile;
+
+    const contour = this.generateContour(p);
+
+    const center = TEXTURE_SIZE / 2;
+    const radius = center / TEXTURE_EXTENT;
+
+    ctx.clearRect(
+      0,
+      0,
+      TEXTURE_SIZE,
+      TEXTURE_SIZE
+    );
+
+    const [red, green, blue] = color;
+
+    for (let layer = 0; layer < layers; layer++) {
+      const progress =
+        layer / Math.max(1, layers - 1);
+
+      const scale =
+        1.2 + (0.65 - 1.2) * progress;
+
+      const alpha = Math.min(
+        1,
+        (opacity * density *
+          (0.25 + progress)) / layers
+      );
+
+      ctx.fillStyle =
+        `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+
+      ctx.beginPath();
+
+      for (let i = 0; i < contour.length; i++) {
+        const point = contour[i];
+
+        const x =
+          center + point.x * radius * scale;
+
+        const y =
+          center + point.y * radius * scale;
+
+        if (i === 0) {
+          ctx.moveTo(x, y);
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    if (this.textureReady) {
+      this.textureAge %= TEXTURE_UPDATE_INTERVAL;
+    }
+
+    this.textureReady = true;
+  }
+
+  /**
+   * Render the cached cloud with seamless horizontal wrapping.
    */
   draw(p, weatherProfile) {
+    if (
+      !this.textureReady ||
+      this.textureAge >= TEXTURE_UPDATE_INTERVAL
+    ) {
+      this.updateTexture(p, weatherProfile);
+    }
+
     const centerX = this.x * p.width;
     const centerY = this.y * p.height;
 
@@ -98,38 +179,59 @@ export class Cloud {
         weatherProfile.heightMultiplier *
         p.height) / 2;
 
-    const { layers } = cloudConfig.rendering;
+    const extent =
+      radiusX * 1.2 *
+      (1 + cloudConfig.shape.roughness);
 
-    const { color, opacity } = weatherProfile;
+    const textureWidth =
+      radiusX * TEXTURE_EXTENT * 2;
 
-    const contour = this.generateContour(p);
+    const textureHeight =
+      radiusY * TEXTURE_EXTENT * 2;
 
-    p.push();
-    p.translate(centerX, centerY);
-    p.noStroke();
+    const ctx = p.drawingContext;
 
-    for (let layer = 0; layer < layers; layer++) {
-      const progress = layer / Math.max(1, layers - 1);
+    const drawAt = (x) => {
+      ctx.drawImage(
+        this.texture,
+        x - textureWidth / 2,
+        centerY - textureHeight / 2,
+        textureWidth,
+        textureHeight
+      );
+    };
 
-      const scale = p.lerp(1.2, 0.65, progress);
+    // Render the main cloud.
+    drawAt(centerX);
 
-      const alpha =
-        (255 * opacity * (0.25 + progress)) / layers;
-
-      p.fill(...color, alpha);
-
-      p.beginShape();
-
-      for (const point of contour) {
-        p.vertex(
-          point.x * radiusX * scale,
-          point.y * radiusY * scale
-        );
-      }
-
-      p.endShape(p.CLOSE);
+    // Render wrapped copies across the left edge.
+    for (
+      let x = centerX - p.width;
+      x + extent > 0;
+      x -= p.width
+    ) {
+      drawAt(x);
     }
 
-    p.pop();
+    // Render wrapped copies across the right edge.
+    for (
+      let x = centerX + p.width;
+      x - extent < p.width;
+      x += p.width
+    ) {
+      drawAt(x);
+    }
+  }
+
+  /**
+   * Release cached texture resources.
+   */
+  destroy() {
+    this.texture.width = 0;
+    this.texture.height = 0;
+
+    this.textureContext = null;
+    this.texture = null;
+    this.textureReady = false;
   }
 }

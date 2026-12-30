@@ -34,12 +34,12 @@
   --shadow-active: 0 2px 6px rgba(43, 40, 37, 0.2);
 
   /* Puzzle board */
-  --board-background: rgba(245, 239, 228, 0.55);
+  --board-background: rgba(245, 239, 228, 0.65);
 
   /* Puzzle hints */
   --hint-font: 24px Arial, sans-serif;
   --hint-color: #3b342d;
-  --hint-bg: rgba(223, 208, 185, 0.50);
+  --hint-bg: rgba(223, 208, 185, 0.55);
   --hint-border: #ad9d85;
   --hint-solved: #958b7c;
 }

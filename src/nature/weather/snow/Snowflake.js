@@ -1,3 +1,10 @@
+import {
+  SPARKLE_CONFIG,
+  createSparkleCycle,
+  getSparkleIntensity,
+  getLightInfluence,
+} from '../sparkles/precipitationSparkles.js';
+
 export function ellipseSprite(soft) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 32;
@@ -27,6 +34,12 @@ export class Snowflake {
     this.phase = random() * Math.PI * 2;
     this.angle = random() * Math.PI * 2;
     this.spin = (random() - 0.5) * 1.6;
+    this.depth =
+      layer.minDepth +
+      Math.random() *
+        (layer.maxDepth - layer.minDepth);
+
+    this.sparkle = createSparkleCycle();
   }
 
   update(dt, wind) {
@@ -40,15 +53,78 @@ export class Snowflake {
     if (this.y > 1.05) this.y -= 1.1;
   }
 
-  draw(ctx, width, height, intensity) {
+  draw(ctx, width, height, intensity, time = 0) {
+    const settings = SPARKLE_CONFIG.snow;
+
+    const illumination = getLightInfluence(
+      this.x,
+      this.y,
+      this.depth,
+      width,
+      height
+    );
+
+    const baseBrightness =
+      settings.baseBrightness * illumination;
+
+    const flash = getSparkleIntensity(
+      time,
+      this.sparkle,
+      illumination
+    );
+
+    const brightness = Math.min(
+      1,
+      baseBrightness +
+        flash * settings.flashBrightness
+    );
 
     const r = this.radius;
 
     ctx.save();
-    ctx.globalAlpha = intensity * this.opacity;
-    ctx.translate(this.x * width, this.y * height);
+
+    ctx.translate(
+      this.x * width,
+      this.y * height
+    );
+
     ctx.rotate(this.angle);
-    ctx.drawImage(this.sprite, -r, -r, r * 2, r * 2);
+
+    ctx.globalAlpha =
+      intensity *
+      (
+        this.opacity +
+        (1 - this.opacity) * brightness
+      );
+
+    ctx.drawImage(
+      this.sprite,
+      -r,
+      -r,
+      r * 2,
+      r * 2
+    );
+
     ctx.restore();
+
+    // Render a brief bright sparkle.
+    if (flash > 0) {
+      const glowRadius =
+        r * settings.sizeMultiplier;
+
+      ctx.save();
+
+      ctx.globalAlpha = flash * intensity;
+
+      ctx.drawImage(
+        this.sprite,
+        this.x * width - glowRadius,
+        this.y * height - glowRadius,
+        glowRadius * 2,
+        glowRadius * 2
+      );
+
+      ctx.restore();
+    }
   }
 }

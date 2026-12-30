@@ -2,6 +2,13 @@ import { rainConfig } from './rainConfig.js';
 
 import { lerpNumber } from '../../seasons/interpolation.js';
 
+import {
+  SPARKLE_CONFIG,
+  createSparkleCycle,
+  getSparkleIntensity,
+  getLightInfluence,
+} from '../sparkles/precipitationSparkles.js';
+
 /**
  * Represents an individual rain particle.
  */
@@ -10,6 +17,7 @@ export class RainDrop {
     this.random = random;
 
     this.reset(true);
+    this.sparkle = createSparkleCycle();
   }
 
   /**
@@ -72,7 +80,14 @@ export class RainDrop {
   /**
    * Render the rain particle.
    */
-  draw(p, speedMultiplier, windDrift, visibility) {
+  draw(
+    p,
+    speedMultiplier,
+    windDrift,
+    visibility,
+    nightlight = 0,
+    time = 0
+  ) {
     const x = this.x * p.width;
     const y = this.y * p.height;
 
@@ -87,12 +102,57 @@ export class RainDrop {
     const endX = x - Math.sin(angle) * length;
     const endY = y - Math.cos(angle) * length;
 
-    p.stroke(
-      ...rainConfig.color,
-      this.opacity * visibility
+    const settings = SPARKLE_CONFIG.rain;
+
+    const lightInfluence = getLightInfluence(
+      this.x,
+      this.y,
+      this.depth,
+      p.width,
+      p.height
     );
 
-    p.strokeWeight(this.weight);
+    const illumination =
+      lightInfluence * nightlight;
+
+    const baseBrightness =
+      settings.baseBrightness * illumination;
+
+    const flash = getSparkleIntensity(
+      time,
+      this.sparkle,
+      illumination
+    );
+
+    const brightness = Math.min(
+      1,
+      baseBrightness +
+        flash * settings.flashBrightness
+    );
+
+    const color = rainConfig.color.map(
+      (channel) =>
+        lerpNumber(channel, 255, brightness)
+    );
+
+    const opacity = lerpNumber(
+      this.opacity,
+      255,
+      brightness
+    );
+
+    p.stroke(
+      ...color,
+      opacity * visibility
+    );
+
+    p.strokeWeight(
+      this.weight *
+        (
+          1 +
+          flash * (settings.sizeMultiplier - 1)
+        )
+    );
 
     p.line(x, y, endX, endY);
   }

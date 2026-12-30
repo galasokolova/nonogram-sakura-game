@@ -13,6 +13,7 @@ import {
 
 let clouds = [];
 let previousWeatherKey = null;
+let cloudBuffer = null;
 
 /**
  * Generate a random number within the specified range.
@@ -32,6 +33,24 @@ function getWeatherKey(seasonState, weatherState) {
     weatherState.snow,
     weatherState.wind,
   ].join(':');
+}
+
+/**
+ * Create or resize the reusable cloud graphics buffer.
+ */
+function ensureCloudBuffer(p) {
+  if (!cloudBuffer) {
+    cloudBuffer = p.createGraphics(p.width, p.height);
+    cloudBuffer.pixelDensity(1);
+    return;
+  }
+
+  if (
+    cloudBuffer.width !== p.width ||
+    cloudBuffer.height !== p.height
+  ) {
+    cloudBuffer.resizeCanvas(p.width, p.height);
+  }
 }
 
 /**
@@ -158,34 +177,81 @@ export function updateClouds(
 /**
  * Render all cloud instances.
  */
-export function drawClouds(p, dayNightState = { nightlight: 0 }) {
+/**
+ * Render procedural clouds into a reusable graphics buffer.
+ */
+export function renderCloudBuffer(
+  p,
+  dayNightState = { nightlight: 0 }
+) {
   const weatherProfile = getCloudWeather();
+
   if (!weatherProfile) return;
 
+  ensureCloudBuffer(p);
+
+  cloudBuffer.clear();
+
   const nightlight = dayNightState.nightlight;
+
   const illuminatedProfile = nightlight > 0
     ? {
         ...weatherProfile,
-        color: weatherProfile.color.map((channel, index) =>
-          Math.max(0, channel * (1 - nightlight * 0.67) +
-            [1, 4, 12][index] * nightlight)
+
+        color: weatherProfile.color.map(
+          (channel, index) =>
+            Math.max(
+              0,
+              channel * (1 - nightlight * 0.67) +
+                [1, 4, 12][index] * nightlight
+            )
         ),
-        opacity: weatherProfile.opacity * (1 - nightlight * 0.1),
+
+        opacity:
+          weatherProfile.opacity *
+          (1 - nightlight * 0.1),
       }
     : weatherProfile;
 
-  // Cloud geometry and weather profiles remain unchanged.
   for (const cloud of clouds) {
-    cloud.draw(p, illuminatedProfile);
+    cloud.draw(cloudBuffer, illuminatedProfile);
   }
+}
+
+/**
+ * Render the cached cloud image.
+ */
+export function drawClouds(p) {
+  if (!cloudBuffer) return;
+
+  p.image(cloudBuffer, 0, 0);
+}
+
+/**
+ * Return the current cloud graphics buffer.
+ */
+export function getCloudBuffer() {
+  return cloudBuffer;
 }
 
 /**
  * Release cloud resources.
  */
+/**
+ * Release cloud resources.
+ */
 export function destroyClouds() {
+  for (const cloud of clouds) {
+    cloud.destroy();
+  }
+
   clouds = [];
   previousWeatherKey = null;
+
+  if (cloudBuffer) {
+    cloudBuffer.remove();
+    cloudBuffer = null;
+  }
 
   destroyCloudWeather();
 }

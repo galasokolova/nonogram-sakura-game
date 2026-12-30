@@ -31,9 +31,20 @@ export function getSnowIntensity() {
 
 export function drawSnow(p) {
   const alpha = getSnowIntensity();
-  if (alpha)
-    for (const flake of flakes)
-      flake.draw(p.drawingContext, p.width, p.height, alpha);
+
+  if (!alpha) return;
+
+  const time = p.millis() / 1000;
+
+  for (const flake of flakes) {
+    flake.draw(
+      p.drawingContext,
+      p.width,
+      p.height,
+      alpha,
+      time
+    );
+  }
 }
 
 export function destroySnow() {

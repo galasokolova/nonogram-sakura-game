@@ -133,7 +133,10 @@ export function updateRain(p, weatherState, wind) {
 /**
  * Render the active rain particles.
  */
-export function drawRain(p) {
+export function drawRain(
+  p,
+  dayNightState = { nightlight: 0 }
+  ) {
   if (
     !currentProfile ||
     currentProfile.intensity <= 0
@@ -144,6 +147,7 @@ export function drawRain(p) {
   const visibleCount =
     particles.length * currentProfile.intensity;
 
+  const time = p.millis() / 1000;
   p.push();
   p.strokeCap(p.ROUND);
 
@@ -161,7 +165,9 @@ export function drawRain(p) {
       p,
       currentProfile.speedMultiplier,
       currentProfile.windDrift,
-      visibility
+      visibility,
+      dayNightState.nightlight,
+      time
     );
   }
 
