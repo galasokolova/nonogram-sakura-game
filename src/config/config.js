@@ -7,7 +7,7 @@ export const config = {
   minCellSize: 10,
 
   // Grid appearance
-  gridColor: '#ad9d85',
+  gridColor: '#2d2922',
   thickLine: 2,
   thinLine: 1,
 
@@ -26,7 +26,7 @@ export const config = {
   hint: {
     font: '12px Arial',
     color: '#3b342d',
-    backgroundColor: 'rgba(223, 208, 185, 0.65)',
+    backgroundColor: 'rgba(223, 208, 185, 0.75)',
     borderColor: '#ad9d85',
     solvedColor: '#958b7c',
     cornerStrokeColor: '#ad9d85',
@@ -36,7 +36,7 @@ export const config = {
   // Cross symbols
   cross: {
     auto: {
-      color: '#958b7c',
+      color: '#3b342d',
       lineWidth: 1,
     },
 

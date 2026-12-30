@@ -3,7 +3,11 @@ import { landscapeConfig } from './landscapeConfig.js';
 /**
  * Render an animated reflection of a graphics buffer.
  */
-export function drawReflection(p, buffer) {
+export function drawReflection(
+  p,
+  buffer,
+  settings = landscapeConfig.lake.reflection
+) {
   if (!buffer) {
     return;
   }
@@ -11,9 +15,9 @@ export function drawReflection(p, buffer) {
   const w = p.width;
   const h = p.height;
 
-  const { horizon, lake } = landscapeConfig;
+  const { horizon } = landscapeConfig;
 
-  const { opacity, verticalScale, distortion } = lake.reflection;
+  const { opacity, verticalScale, distortion } = settings;
 
   const { amplitude, frequency, speed, stripHeight } = distortion;
 

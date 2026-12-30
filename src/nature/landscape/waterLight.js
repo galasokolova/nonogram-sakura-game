@@ -1,7 +1,7 @@
 import { landscapeConfig } from './landscapeConfig.js';
 import { dayNightConfig } from '../dayNight/dayNightConfig.js';
 
-const STREAK_COUNT = 120;
+const STREAK_COUNT = 110;
 
 function fract(value) {
   return value - Math.floor(value);

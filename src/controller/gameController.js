@@ -3,8 +3,13 @@ import { drawHints } from '../view/hints.js';
 import { drawUserBoard } from '../view/board.js';
 import { createUserBoard } from '../model/userBoard.js';
 import { BoardHistory } from '../model/boardHistory.js';
-import { initCanvas, resizeCanvas, destroyCanvas } from '../view/canvas.js';
-import { setupInteraction } from './interaction.js';
+import {
+  initCanvas,
+  resizeCanvas,
+  destroyCanvas,
+  canvas,
+  ctx,
+} from '../view/canvas.js';import { setupInteraction } from './interaction.js';
 import {
   setupToolbar,
   resetToolbar,
@@ -69,6 +74,9 @@ function syncPuzzleState() {
  */
 function renderBoard() {
   resizeCanvas(currentLevel);
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
   drawGrid(currentLevel);
   drawHints(currentLevel, userBoard);
   drawUserBoard(currentLevel, userBoard);

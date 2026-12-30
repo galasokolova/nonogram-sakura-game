@@ -11,7 +11,6 @@ import { drawSnowHaze } from './snow/snowHaze.js';
 import {
   initClouds,
   updateClouds,
-  drawClouds,
   destroyClouds,
 } from './clouds/clouds.js';
 
@@ -81,7 +80,6 @@ export function updateWeather(
  * Render atmospheric effects behind the Sakura tree.
  */
 export function drawWeatherAtmosphere(p, dayNightState) {
-  drawClouds(p, dayNightState);
   drawLightning(p);
   drawRainRipples(p);
 
@@ -95,8 +93,11 @@ export function drawWeatherAtmosphere(p, dayNightState) {
 /**
  * Render precipitation in front of the Sakura tree.
  */
-export function drawWeatherPrecipitation(p) {
-  drawRain(p);
+export function drawWeatherPrecipitation(
+  p,
+  dayNightState
+) {
+  drawRain(p, dayNightState);
   drawSnow(p);
 }
 

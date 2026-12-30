@@ -18,7 +18,7 @@ export const dayNightConfig = {
 
   stars: {
     seed: 2712,
-    count: 240,
+    count: 120,
 
     minRadius: 0.0004,
     maxRadius: 0.0016,

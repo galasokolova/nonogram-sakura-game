@@ -7,7 +7,7 @@ const DAY_HAZE = {
 const NIGHT_HAZE = {
   color: [65, 85, 115],
   topOpacity: 0.04,
-  horizonOpacity: 0.22,
+  horizonOpacity: 0.18,
 };
 
 /**

@@ -30,7 +30,6 @@ export function setupInteraction(
   function redraw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    resizeCanvas(level);
     drawGrid(level);
     drawHints(level, userBoard);
     drawHighlights(level);
@@ -179,14 +178,16 @@ export function setupInteraction(
         moved = true;
         drawAt(e.clientX, e.clientY);
       } else {
-        handleHighlightPointer(
+        const changed = handleHighlightPointer(
           level,
           e.clientX,
           e.clientY,
           canvas
         );
 
-        redraw();
+        if (changed) {
+          redraw();
+        }
       }
     },
     { signal }
@@ -301,7 +302,15 @@ export function setupInteraction(
     finishAction,
     { signal }
   );
-
+  // Resize and redraw the board when the viewport changes.
+  window.addEventListener(
+    'resize',
+    () => {
+      resizeCanvas(level);
+      redraw();
+    },
+    { signal }
+  );
   // Remove all registered event listeners.
   return () => controller.abort();
 }

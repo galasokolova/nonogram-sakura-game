@@ -33,6 +33,14 @@ import {
   drawNightSky,
 } from '../dayNight/nightSky.js';
 
+import { landscapeConfig } from './landscapeConfig.js';
+
+import {
+  renderCloudBuffer,
+  drawClouds,
+  getCloudBuffer,
+} from '../weather/clouds/clouds.js';
+
 /**
  * Initialize the seasonal landscape and celestial resources.
  */
@@ -69,18 +77,38 @@ export function drawLandscape(
   drawStars(p, nightlight);
   drawSun(p, seasonState, daylight);
   drawMoon(p, nightlight);
+  // Render clouds behind the distant landscape.
+  renderCloudBuffer(p, dayNightState);
+  drawClouds(p);
 
   // Apply lighting at draw time; cached geometry remains unchanged.
   const ctx = p.drawingContext;
   ctx.save();
+
   const brightness = 1 - nightlight * 0.64;
   const saturation = 1 - nightlight * 0.3;
   ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
 
   // Render mountains, forest, lake and their mirrored image.
-  p.image(landscape.distant, 0, 0);
-  p.image(landscape.lake, 0, 0);
+p.image(landscape.distant, 0, 0);
+p.image(landscape.lake, 0, 0);
+
+ctx.restore();
+
+// Reflect the already illuminated clouds.
+drawReflection(
+  p,
+  getCloudBuffer(),
+  landscapeConfig.lake.cloudReflection
+);
+
+  // Render the distant landscape reflection.
+  ctx.save();
+
+  ctx.filter = `brightness(${brightness}) saturate(${saturation})`;
+
   drawReflection(p, landscape.distant);
+
   ctx.restore();
 
   // Surface ripples remain visible but become subtler at night.

@@ -55,6 +55,18 @@ export const landscapeConfig = {
       },
     },
 
+    cloudReflection: {
+      opacity: 0.65,
+      verticalScale: 0.48,
+
+      distortion: {
+        amplitude: 0.025,
+        frequency: 15,
+        speed: 0.35,
+        stripHeight: 3,
+      },
+    },
+
     ripples: {
       count: 380,
       seed: 160,

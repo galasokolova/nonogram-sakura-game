@@ -83,7 +83,13 @@ export function initNature() {
   });
 
   const sketch = (p) => {
+
+    let performanceStart = 0;
+    let performanceFrames = 0;
+
+
     p.setup = () => {
+
       p.pixelDensity(1);
       p.createCanvas(p.windowWidth, p.windowHeight);
       p.noiseSeed(42);
@@ -128,7 +134,31 @@ export function initNature() {
           dayNightState
         );
 
-        drawWeatherPrecipitation(p, weatherState);
+        drawWeatherPrecipitation(p, dayNightState);
+
+              // Measure the average frame rate over five seconds.
+              const now = performance.now();
+
+              if (performanceStart === 0) {
+                performanceStart = now;
+                performanceFrames = 0;
+              } else {
+                performanceFrames++;
+
+                const elapsed = now - performanceStart;
+
+                if (elapsed >= 5000) {
+                  const averageFPS =
+                    (performanceFrames * 1000) / elapsed;
+
+                  console.log(
+                    `[Performance] Average FPS: ${averageFPS.toFixed(1)}`
+                  );
+
+                  performanceStart = now;
+                  performanceFrames = 0;
+                }
+              }
     };
 
     p.windowResized = () => {
