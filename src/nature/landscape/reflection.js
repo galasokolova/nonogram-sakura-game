@@ -1,87 +1,65 @@
 import { landscapeConfig } from './landscapeConfig.js';
+import { K } from '../../gpu/device.js';
 
-/**
- * Render an animated reflection of a graphics buffer.
- */
+let effect;
+// One SkSL pass on the WebGL framebuffer per reflection.
+const source = `
+uniform shader scene;
+uniform float waterline, depth, width, vertical, amplitude, frequency, phase, opacity;
+half4 main(float2 p) {
+ float y=p.y-waterline;
+ float d=clamp(y/depth,0.,1.);
+ float t=d*frequency;
+ float wave=0.56*sin(3.1*t+phase)+0.29*sin(7.7*t-phase*1.6)+0.15*sin(18.9*t+phase*2.);
+ float dx=amplitude*width*d*sqrt(d)*wave;
+ return scene.eval(float2(p.x+dx,waterline-y/vertical))*opacity;
+}`;
+
 export function drawReflection(
   p,
   buffer,
-  settings = landscapeConfig.lake.reflection
+  settings = landscapeConfig.lake.reflection,
 ) {
-  if (!buffer) {
-    return;
-  }
-
-  const w = p.width;
-  const h = p.height;
-
-  const { horizon } = landscapeConfig;
-
-  const { opacity, verticalScale, distortion } = settings;
-
-  const { amplitude, frequency, speed, stripHeight } = distortion;
-
-  const horizonY = h * horizon;
-  const lakeHeight = h - horizonY;
-
-  const time = p.millis() / 1000;
-
-  const ctx = p.drawingContext;
-
-  const source = buffer.canvas;
-
-  // Account for the graphics buffer pixel density.
-  const densityX = source.width / buffer.width;
-  const densityY = source.height / buffer.height;
-
-  ctx.save();
-
-  // Restrict rendering to the lake.
-  ctx.beginPath();
-  ctx.rect(0, horizonY, w, lakeHeight);
-  ctx.clip();
-
-  ctx.globalAlpha = opacity;
-
-  // Limit the reflection to the available source image.
-  const reflectionHeight = Math.min(lakeHeight, horizonY * verticalScale);
-
-  for (let y = 0; y < reflectionHeight; y += stripHeight) {
-    const height = Math.min(stripHeight, reflectionHeight - y);
-
-    const depth = y / lakeHeight;
-
-    // Increase distortion toward the foreground.
-    const strength = Math.pow(depth, 1.5);
-
-    const noiseValue = p.noise(depth * frequency, time * speed, 73);
-
-    const offset = (noiseValue - 0.5) * 2 * w * amplitude * strength;
-
-    const sourceHeight = height / verticalScale;
-
-    const sourceY = horizonY - (y + height) / verticalScale;
-
-    ctx.save();
-
-    // Flip the current reflection strip vertically.
-    ctx.translate(offset, horizonY + y + height);
-    ctx.scale(1, -1);
-
-    ctx.drawImage(
-      source,
-      0,
-      sourceY * densityY,
-      w * densityX,
-      sourceHeight * densityY,
-      0,
-      0,
-      w,
-      height
+  if (!buffer) return;
+  effect ??= K.RuntimeEffect.Make(source, (msg) => {
+    throw Error(msg);
+  });
+  const {
+    opacity,
+    verticalScale,
+    distortion: { amplitude, frequency, speed },
+  } = settings;
+  const y = p.height * landscapeConfig.horizon;
+  const image = buffer
+    .snapshot()
+    .makeShaderOptions(
+      K.TileMode.Clamp,
+      K.TileMode.Clamp,
+      K.FilterMode.Linear,
+      K.MipmapMode.None,
     );
-
-    ctx.restore();
-  }
-
-  ctx.restore();
+  const shader = effect.makeShaderWithChildren(
+    [
+      y,
+      p.height - y,
+      p.width,
+      verticalScale,
+      amplitude,
+      frequency,
+      p.millis() * 0.001 * speed,
+      opacity,
+    ],
+    [image],
+  );
+  const paint =
+    settings === landscapeConfig.lake.reflection ? p.paint : new K.Paint();
+  paint.setShader(shader);
+  p.sk.drawRect(
+    K.XYWHRect(0, y, p.width, Math.min(p.height - y, y * verticalScale)),
+    paint,
+  );
+  paint.setShader(null);
+  if (paint !== p.paint) paint.delete();
+  shader.delete();
+  image.delete();
 }

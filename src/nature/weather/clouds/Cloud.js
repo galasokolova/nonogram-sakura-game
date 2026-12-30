@@ -1,8 +1,9 @@
+import { texture } from '../../../gpu/scene.js';
 import { cloudConfig } from './cloudConfig.js';
 
-const TEXTURE_SIZE = 128;
+const TEXTURE_SIZE = 256;
 const TEXTURE_EXTENT = 1.7;
-const TEXTURE_UPDATE_INTERVAL = 0.5;
+const TEXTURE_UPDATE_INTERVAL = 0.25;
 
 /**
  * Represents an animated procedural cloud with a cached texture.
@@ -21,11 +22,7 @@ export class Cloud {
     this.evolution = 0;
 
     // Each cloud owns a reusable texture.
-    this.texture = document.createElement('canvas');
-    this.texture.width = TEXTURE_SIZE;
-    this.texture.height = TEXTURE_SIZE;
-
-    this.textureContext = this.texture.getContext('2d');
+    this.texture=texture(TEXTURE_SIZE,TEXTURE_SIZE);this.textureContext=this.texture.drawingContext;
 
     // Stagger texture updates across cloud instances.
     this.textureAge =
@@ -52,7 +49,7 @@ export class Cloud {
   /**
    * Generate a noise-based cloud contour.
    */
-  generateContour(p, segments = 60) {
+  generateContour(p, segments = 80) {
     const points = [];
 
     const { noiseScale, roughness } = cloudConfig.shape;
@@ -101,7 +98,7 @@ export class Cloud {
     const center = TEXTURE_SIZE / 2;
     const radius = center / TEXTURE_EXTENT;
 
-    ctx.clearRect(
+    this.texture.invalidate();ctx.clearRect(
       0,
       0,
       TEXTURE_SIZE,
@@ -227,8 +224,7 @@ export class Cloud {
    * Release cached texture resources.
    */
   destroy() {
-    this.texture.width = 0;
-    this.texture.height = 0;
+    this.texture.remove();
 
     this.textureContext = null;
     this.texture = null;

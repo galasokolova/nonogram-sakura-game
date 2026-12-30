@@ -1,3 +1,4 @@
+import { texture } from '../../../gpu/scene.js';
 import {
   SPARKLE_CONFIG,
   createSparkleCycle,
@@ -6,10 +7,10 @@ import {
 } from '../sparkles/precipitationSparkles.js';
 
 export function ellipseSprite(soft) {
-  const canvas = document.createElement('canvas');
+  const canvas = texture(32,32);
   canvas.width = canvas.height = 32;
 
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.drawingContext;
   ctx.translate(16, 16);
   ctx.scale(1, 0.73);
 

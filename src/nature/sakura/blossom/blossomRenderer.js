@@ -5,21 +5,7 @@ function drawSpot(g, cluster, spot, scale) {
   const x = cluster.x * g.width + spot.x * scale;
   const y = cluster.y * g.height + spot.y * scale;
 
-  g.push();
-
-  g.translate(x, y);
-  g.rotate(spot.rotation);
-
-  g.fill(...spot.color);
-
-  g.ellipse(
-    0,
-    0,
-    spot.width * scale,
-    spot.height * scale
-  );
-
-  g.pop();
+  g.oval(x,y,spot.rotation,spot.width*scale,spot.height*scale,spot.color);
 }
 
 /**

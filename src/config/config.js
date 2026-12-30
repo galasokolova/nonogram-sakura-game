@@ -36,13 +36,13 @@ export const config = {
   // Cross symbols
   cross: {
     auto: {
-      color: '#3b342d',
+      color: '#2d2925',
       lineWidth: 1,
     },
 
     manual: {
-      color: '#3b342d',
-      lineWidth: 1.5,
+      color: '#2d2925',
+      lineWidth: 1,
     },
   },
 
