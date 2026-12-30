@@ -98,6 +98,90 @@ export function renderGameScreen(container, levelId, onBack, onHome) {
             </svg>
           </button>
 
+          <button
+            type="button"
+            class="toolbar-button"
+            data-action="undo"
+            title="Undo"
+            aria-label="Undo last action"
+            disabled
+          >
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+              <path d="M9 5L4 10L9 15" />
+              <path d="M4 10H15A5 5 0 0 1 15 20H12" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="toolbar-button"
+            data-action="redo"
+            title="Redo"
+            aria-label="Redo last action"
+            disabled
+          >
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+              <path d="M15 5L20 10L15 15" />
+              <path d="M20 10H9A5 5 0 0 0 9 20H12" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="toolbar-button"
+            data-action="reveal"
+            title="Reveal Picture"
+            aria-label="Reveal correct picture"
+          >
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+              <path d="M2 12S5.5 5 12 5S22 12 22 12
+                      S18.5 19 12 19S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="toolbar-button hint-button"
+            data-action="hint"
+            title="Hint (10 remaining)"
+            aria-label="Use hint. 10 hints remaining."
+          >
+            <svg viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true">
+              <path d="M9 18H15" />
+              <path d="M10 22H14" />
+              <path d="M9 15C9 13 6 12 6 8
+                      A6 6 0 0 1 18 8
+                      C18 12 15 13 15 15Z" />
+            </svg>
+
+            <span class="hint-counter">10</span>
+          </button>
+
         </div>
 
       </div>

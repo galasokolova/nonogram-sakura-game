@@ -2,19 +2,35 @@ import { drawGrid } from '../view/grid.js';
 import { drawHints } from '../view/hints.js';
 import { drawUserBoard } from '../view/board.js';
 import { createUserBoard } from '../model/userBoard.js';
+import { BoardHistory } from '../model/boardHistory.js';
 import { initCanvas, resizeCanvas, destroyCanvas } from '../view/canvas.js';
 import { setupInteraction } from './interaction.js';
-import { setupToolbar, resetToolbar } from '../view/toolbar.js';
+import {
+  setupToolbar,
+  resetToolbar,
+  updateHistoryButtons,
+  updateHintButton,
+} from '../view/toolbar.js';
 import { clearHighlight } from '../view/highlight.js';
-import { closeWinPopup } from '../view/winPopup.js';
+import {
+  closeWinPopup,
+  showWinPopup,
+  showRevealPopup,
+} from '../view/winPopup.js';
 import { resetTool } from '../model/tools.js';
 import { CELL } from '../config/constants.js';
 import { calculateProgress } from '../utils/calculateProgress.js';
 import { checkWin } from '../utils/checkWin.js';
 import { getState, updateState } from '../model/state.js';
+import { MAX_HINTS, getHint } from '../model/hintSystem.js';
+import { refreshCrosses } from '../utils/autofill.js';
+
+const boardHistory = new BoardHistory();
 
 let currentLevel = null;
 let userBoard = null;
+let hasWon = false;
+let remainingHints = MAX_HINTS;
 
 let cleanupInteraction = null;
 let cleanupToolbar = null;
@@ -24,14 +40,21 @@ let cleanupToolbar = null;
  */
 function syncPuzzleState() {
   const progress =
-    currentLevel && userBoard ? calculateProgress(currentLevel, userBoard) : 0;
+    currentLevel && userBoard
+      ? calculateProgress(currentLevel, userBoard)
+      : 0;
 
   const completed =
-    currentLevel && userBoard ? checkWin(currentLevel, userBoard) : false;
+    currentLevel && userBoard
+      ? checkWin(currentLevel, userBoard)
+      : false;
 
   const previous = getState().puzzle;
 
-  if (previous.progress === progress && previous.completed === completed) {
+  if (
+    previous.progress === progress &&
+    previous.completed === completed
+  ) {
     return;
   }
 
@@ -52,6 +75,150 @@ function renderBoard() {
 }
 
 /**
+ * Update the availability of history controls.
+ */
+function syncHistoryControls() {
+  updateHistoryButtons(
+    boardHistory.canUndo,
+    boardHistory.canRedo
+  );
+}
+
+/**
+ * Synchronize the hint button with the current puzzle.
+ */
+function syncHintControls() {
+  const completed =
+    currentLevel && userBoard
+      ? checkWin(currentLevel, userBoard)
+      : false;
+
+  updateHintButton(remainingHints, completed);
+}
+
+/**
+ * Check whether the puzzle has been completed.
+ */
+function checkVictory() {
+  if (!currentLevel || !userBoard) return;
+
+  const completed = checkWin(currentLevel, userBoard);
+
+  if (completed && !hasWon) {
+    hasWon = true;
+    showWinPopup(currentLevel, userBoard);
+  } else if (!completed && hasWon) {
+    hasWon = false;
+    closeWinPopup();
+  }
+}
+
+/**
+ * Capture the board before a player action.
+ */
+function beginBoardAction() {
+  if (!userBoard) return;
+
+  boardHistory.beginAction(userBoard);
+}
+
+/**
+ * Finalize a player action.
+ */
+function commitBoardAction() {
+  if (!userBoard) return;
+
+  boardHistory.commitAction(userBoard);
+
+  syncPuzzleState();
+  syncHistoryControls();
+  syncHintControls();
+  checkVictory();
+}
+
+/**
+ * Initialize interaction handlers for the current board.
+ */
+function bindInteraction() {
+  cleanupInteraction = setupInteraction(
+    currentLevel,
+    userBoard,
+    {
+      onBoardChange: syncPuzzleState,
+      onActionStart: beginBoardAction,
+      onActionEnd: commitBoardAction,
+    }
+  );
+}
+
+/**
+ * Refresh the game after restoring a history snapshot.
+ */
+function refreshAfterHistoryChange() {
+  clearHighlight();
+  renderBoard();
+  syncPuzzleState();
+  syncHistoryControls();
+  syncHintControls();
+  checkVictory();
+}
+
+/**
+ * Undo the most recent board action.
+ */
+export function undoBoard() {
+  if (!currentLevel || !userBoard) return;
+
+  if (boardHistory.undo(userBoard)) {
+    refreshAfterHistoryChange();
+  }
+}
+
+/**
+ * Restore the most recently undone action.
+ */
+export function redoBoard() {
+  if (!currentLevel || !userBoard) return;
+
+  if (boardHistory.redo(userBoard)) {
+    refreshAfterHistoryChange();
+  }
+}
+
+/**
+ * Reveal the correct puzzle solution.
+ */
+export function revealPicture() {
+  if (!currentLevel || !userBoard) return;
+
+  showRevealPopup(currentLevel);
+}
+
+/**
+ * Correct one incorrect cell and consume a hint.
+ */
+export function applyHint() {
+  if (!currentLevel || !userBoard) return;
+  if (remainingHints <= 0) return;
+
+  const hint = getHint(currentLevel, userBoard);
+
+  if (!hint) return;
+
+  boardHistory.beginAction(userBoard);
+
+  userBoard[hint.row][hint.col] = hint.value;
+
+  refreshCrosses(currentLevel, userBoard);
+
+  remainingHints--;
+
+  boardHistory.commitAction(userBoard);
+
+  refreshAfterHistoryChange();
+}
+
+/**
  * Initialize a new game session.
  */
 export function initGame(level) {
@@ -62,13 +229,17 @@ export function initGame(level) {
   currentLevel = level;
   userBoard = createUserBoard(level);
 
+  remainingHints = MAX_HINTS;
+
   renderBoard();
 
-  cleanupInteraction = setupInteraction(level, userBoard, syncPuzzleState);
+  bindInteraction();
 
   cleanupToolbar = setupToolbar();
 
   syncPuzzleState();
+  syncHistoryControls();
+  syncHintControls();
 }
 
 /**
@@ -83,19 +254,21 @@ export function reloadBoard() {
   clearHighlight();
   resetToolbar();
 
+  boardHistory.clear();
+  hasWon = false;
+  remainingHints = MAX_HINTS;
+
   for (const row of userBoard) {
     row.fill(CELL.EMPTY);
   }
 
   renderBoard();
 
-  cleanupInteraction = setupInteraction(
-    currentLevel,
-    userBoard,
-    syncPuzzleState
-  );
+  bindInteraction();
 
   syncPuzzleState();
+  syncHistoryControls();
+  syncHintControls();
 }
 
 /**
@@ -107,6 +280,10 @@ export function destroyGame() {
 
   cleanupInteraction = null;
   cleanupToolbar = null;
+
+  boardHistory.clear();
+  hasWon = false;
+  remainingHints = MAX_HINTS;
 
   closeWinPopup();
   clearHighlight();

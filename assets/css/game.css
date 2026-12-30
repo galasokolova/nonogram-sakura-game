@@ -75,3 +75,41 @@
   background: var(--color-moss-dark);
 }
 
+/* Disabled toolbar actions */
+
+.toolbar-button:disabled,
+.toolbar-button:disabled:hover,
+.toolbar-button:disabled:active {
+  opacity: 0.4;
+  cursor: not-allowed;
+
+  color: var(--color-ink);
+  background: var(--surface-paper);
+  border-color: var(--color-stone);
+
+  transform: none;
+  box-shadow: none;
+}
+
+/* Hint button and remaining hint counter */
+
+.hint-button {
+  position: relative;
+}
+
+.hint-button svg {
+  transform: translateX(-6px);
+}
+
+.hint-counter {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+
+  font-family: Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+
+  pointer-events: none;
+}

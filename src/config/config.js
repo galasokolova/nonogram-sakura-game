@@ -26,7 +26,7 @@ export const config = {
   hint: {
     font: '12px Arial',
     color: '#3b342d',
-    backgroundColor: '#dfd0b9',
+    backgroundColor: 'rgba(223, 208, 185, 0.65)',
     borderColor: '#ad9d85',
     solvedColor: '#958b7c',
     cornerStrokeColor: '#ad9d85',

@@ -2,7 +2,6 @@ import { drawGrid } from '../view/grid.js';
 import { drawHints } from '../view/hints.js';
 import { drawUserBoard } from '../view/board.js';
 import { getTool } from '../model/tools.js';
-import { checkWin } from '../utils/checkWin.js';
 import { resizeCanvas, canvas, ctx } from '../view/canvas.js';
 import { refreshCrosses } from '../utils/autofill.js';
 import { clientToCell } from '../utils/coords.js';
@@ -11,43 +10,68 @@ import {
   handleHighlightPointer,
   clearHighlight,
 } from '../view/highlight.js';
-import { reloadBoard } from '../controller/gameController.js';
 import { CELL } from '../config/constants.js';
-import { showWinPopup } from '../view/winPopup.js';
 
-export function setupInteraction(level, userBoard, onBoardChange) {
+export function setupInteraction(
+  level,
+  userBoard,
+  {
+    onBoardChange,
+    onActionStart,
+    onActionEnd,
+  } = {}
+) {
   const controller = new AbortController();
   const { signal } = controller;
 
   let isDrawing = false;
   let moved = false;
-  let hasWon = false;
 
   function redraw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+
     resizeCanvas(level);
     drawGrid(level);
     drawHints(level, userBoard);
     drawHighlights(level);
     drawUserBoard(level, userBoard);
-
-    if (!hasWon && checkWin(level, userBoard)) {
-      hasWon = true;
-      showWinPopup(level, userBoard);
-    }
   }
 
   function getCellFromEvent(x, y) {
-    const { row, col, inside } = clientToCell(level, canvas, x, y);
+    const { row, col, inside } = clientToCell(
+      level,
+      canvas,
+      x,
+      y
+    );
+
     return { row, col, inside };
   }
 
-  function handlePotentialReset(tool) {
-    if (tool === CELL.RELOAD || tool === 5) {
-      reloadBoard();
-      return true;
-    }
-    return false;
+  /**
+   * Begin a new drawing action.
+   */
+  function startAction(x, y) {
+    if (isDrawing) return;
+
+    isDrawing = true;
+    moved = false;
+
+    onActionStart?.();
+
+    handleHighlightPointer(level, x, y, canvas);
+  }
+
+  /**
+   * Finalize the current drawing action.
+   */
+  function finishAction() {
+    if (!isDrawing) return;
+
+    isDrawing = false;
+    moved = false;
+
+    onActionEnd?.();
   }
 
   /**
@@ -62,7 +86,10 @@ export function setupInteraction(level, userBoard, onBoardChange) {
 
     userBoard[row][col] = value;
 
-    if (previous === CELL.FILLED || value === CELL.FILLED) {
+    if (
+      previous === CELL.FILLED ||
+      value === CELL.FILLED
+    ) {
       refreshCrosses(level, userBoard);
     }
 
@@ -80,8 +107,6 @@ export function setupInteraction(level, userBoard, onBoardChange) {
     }
 
     const tool = getTool();
-
-    if (handlePotentialReset(tool)) return;
 
     if (tool === CELL.AUTO_CROSS) return;
 
@@ -111,8 +136,6 @@ export function setupInteraction(level, userBoard, onBoardChange) {
 
     const tool = getTool();
 
-    if (handlePotentialReset(tool)) return;
-
     if (tool === CELL.AUTO_CROSS) {
       redraw();
       return;
@@ -127,7 +150,10 @@ export function setupInteraction(level, userBoard, onBoardChange) {
       return;
     }
 
-    const value = userBoard[row][col] === tool ? CELL.EMPTY : tool;
+    const value =
+      userBoard[row][col] === tool
+        ? CELL.EMPTY
+        : tool;
 
     setCell(row, col, value);
 
@@ -139,9 +165,9 @@ export function setupInteraction(level, userBoard, onBoardChange) {
   canvas.addEventListener(
     'mousedown',
     (e) => {
-      isDrawing = true;
-      moved = false;
-      handleHighlightPointer(level, e.clientX, e.clientY, canvas);
+      if (e.button !== 0) return;
+
+      startAction(e.clientX, e.clientY);
     },
     { signal }
   );
@@ -153,7 +179,13 @@ export function setupInteraction(level, userBoard, onBoardChange) {
         moved = true;
         drawAt(e.clientX, e.clientY);
       } else {
-        handleHighlightPointer(level, e.clientX, e.clientY, canvas);
+        handleHighlightPointer(
+          level,
+          e.clientX,
+          e.clientY,
+          canvas
+        );
+
         redraw();
       }
     },
@@ -163,21 +195,31 @@ export function setupInteraction(level, userBoard, onBoardChange) {
   canvas.addEventListener(
     'mouseup',
     (e) => {
+      if (!isDrawing || e.button !== 0) return;
+
       if (!moved) {
         toggleCell(e.clientX, e.clientY);
       } else {
         redraw();
       }
 
-      isDrawing = false;
+      finishAction();
     },
     { signal }
   );
 
   canvas.addEventListener(
     'mouseleave',
-    () => {
-      isDrawing = false;
+    finishAction,
+    { signal }
+  );
+
+  document.addEventListener(
+    'mouseup',
+    (e) => {
+      if (e.button === 0) {
+        finishAction();
+      }
     },
     { signal }
   );
@@ -200,11 +242,12 @@ export function setupInteraction(level, userBoard, onBoardChange) {
     'touchstart',
     (e) => {
       e.preventDefault();
-      isDrawing = true;
-      moved = false;
+
+      if (e.touches.length !== 1) return;
 
       const t = e.touches[0];
-      handleHighlightPointer(level, t.clientX, t.clientY, canvas);
+
+      startAction(t.clientX, t.clientY);
     },
     { passive: false, signal }
   );
@@ -213,9 +256,15 @@ export function setupInteraction(level, userBoard, onBoardChange) {
     'touchmove',
     (e) => {
       e.preventDefault();
+
+      if (!isDrawing || e.touches.length !== 1) {
+        return;
+      }
+
       moved = true;
 
       const t = e.touches[0];
+
       drawAt(t.clientX, t.clientY);
     },
     { passive: false, signal }
@@ -226,16 +275,31 @@ export function setupInteraction(level, userBoard, onBoardChange) {
     (e) => {
       e.preventDefault();
 
+      if (!isDrawing) return;
+
       if (!moved) {
         const t = e.changedTouches[0];
+
         toggleCell(t.clientX, t.clientY);
       } else {
         redraw();
       }
 
-      isDrawing = false;
+      finishAction();
     },
     { passive: false, signal }
+  );
+
+  canvas.addEventListener(
+    'touchcancel',
+    finishAction,
+    { signal }
+  );
+
+  window.addEventListener(
+    'blur',
+    finishAction,
+    { signal }
   );
 
   // Remove all registered event listeners.
