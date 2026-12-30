@@ -26,10 +26,13 @@ import {
 
 import { SEASON_PALETTES } from '../seasons/seasonConfig.js';
 
+import { createSummerButterflies } from './summerButterflies.js';
+
 const FOLIAGE_SEASONS = ['summer', 'autumn'];
 
 let drawParticles;
 let drawFloatingParticles;
+let drawButterflies;
 let geometry = [];
 let barkDetails = [];
 let blossomClusters = [];
@@ -65,6 +68,7 @@ export function initSakura(p) {
     foliageClusters.get('autumn'),
   );
   drawFloatingParticles = createFloatingParticles();
+  drawButterflies = createSummerButterflies();
 }
 
 /**
@@ -125,9 +129,13 @@ export function drawSakura(
   const layer = (p.createParticleLayer ??= p.createGraphics(p.width, p.height));
   if (layer.width !== p.width || layer.height !== p.height)
     layer.resizeCanvas(p.width, p.height);
+
   layer.clear();
+
   drawFloatingParticles(layer, season, dt, wind);
   drawParticles(layer, season, dt, wind);
+  drawButterflies(layer, season, dt, wind, nightlight);
+
   p.lit(layer);
   ctx.restore();
   p.pop();
@@ -160,4 +168,5 @@ export function destroySakura() {
   foliageClusters.clear();
   drawParticles = null;
   drawFloatingParticles = null;
+  drawButterflies = null;
 }
