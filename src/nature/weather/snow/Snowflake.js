@@ -15,7 +15,8 @@ export function ellipseSprite(soft) {
   ctx.scale(1, 0.73);
 
   const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, 16);
-  gradient.addColorStop(soft ? 0 : 0.55, 'white');
+  gradient.addColorStop(0, 'white');
+  gradient.addColorStop(soft ? 0.15 : 0.75, 'white');
   gradient.addColorStop(1, 'rgba(255,255,255,0)');
 
   ctx.fillStyle = gradient;

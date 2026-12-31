@@ -3,17 +3,33 @@ import { landscapeConfig } from './landscapeConfig.js';
 /**
  * Draw the distant shoreline and forest layers.
  */
-export function drawShoreline(p, g, palette = landscapeConfig.shoreline) {
+export function drawShoreline(
+  p,
+  g,
+  palette = landscapeConfig.shoreline,
+) {
   drawGround(p, g, palette.groundColor);
 
-  const layers = Object.keys(landscapeConfig.shoreline.forest);
+  const layers = Object.keys(
+    landscapeConfig.shoreline.forest,
+  );
 
   layers.forEach((layerName, layerIndex) => {
     const layerPalette =
-      palette.forest[layerName] ?? landscapeConfig.shoreline.forest[layerName];
+      palette.forest[layerName] ??
+      landscapeConfig.shoreline.forest[layerName];
 
-    drawForest(p, g, layerName, layerIndex, layerPalette);
+    drawForest(
+      p,
+      g,
+      layerName,
+      layerIndex,
+      layerPalette,
+    );
   });
+
+  drawTallTrees(p, g, palette);
+  drawShorelineDetails(p, g, palette);
 }
 
 /**
@@ -96,10 +112,21 @@ function drawForest(p, g, layerName, layerIndex, palette) {
     // Create irregular spacing.
     const x = (i + positionNoise * 2) / layer.count;
 
-    const treeHeight =
-      h * p.lerp(layer.minHeight, layer.maxHeight, heightNoise);
+    // Create natural groups of taller and shorter trees.
+    const clusterNoise = p.noise(x * 18, seed + 5);
 
-    const treeWidth = treeHeight * p.lerp(0.5, 1.8, widthNoise);
+    const heightVariation = p.lerp(
+      0.65,
+      1.35,
+      clusterNoise,
+    );
+
+    const treeHeight =
+      h *
+      p.lerp(layer.minHeight, layer.maxHeight, heightNoise) *
+      heightVariation;
+
+    const treeWidth = treeHeight * p.lerp(0.4, 1.2, widthNoise);
 
     const baseY =
       layerIndex === 0
@@ -152,4 +179,113 @@ function drawTreeSilhouette(g, x, y, w, h, variation) {
   );
 
   g.endShape(g.CLOSE);
+}
+
+/**
+ * Draw scattered tall and narrow trees.
+ */
+function drawTallTrees(p, g, palette) {
+  const { shoreline, horizon } = landscapeConfig;
+
+  const w = g.width;
+  const h = g.height;
+  const seed = shoreline.seed + 500;
+
+  const count = 45;
+
+  const color =
+    palette.forest.firstLine.color;
+
+  g.push();
+  g.noStroke();
+
+  for (let i = 0; i < count; i++) {
+    const x = p.noise(i * 7.31, seed);
+
+    const height =
+      h * p.lerp(
+        0.015,
+        0.048,
+        p.noise(i * 3.17, seed + 1),
+      );
+
+    const width =
+      height * p.lerp(
+        0.08,
+        0.18,
+        p.noise(i * 2.71, seed + 2),
+      );
+
+    const baseY = h * horizon - h * 0.002;
+
+    const variation =
+      p.noise(i * 4.13, seed + 3);
+
+    g.fill(...color, 155);
+
+    drawTreeSilhouette(
+      g,
+      x * w,
+      baseY,
+      width,
+      height,
+      variation,
+    );
+  }
+
+  g.pop();
+}
+
+/**
+ * Add small irregular shoreline details.
+ */
+function drawShorelineDetails(p, g, palette) {
+  const { shoreline, horizon } = landscapeConfig;
+
+  const w = g.width;
+  const h = g.height;
+  const seed = shoreline.seed + 700;
+
+  const count = 350;
+
+  const color = palette.forest.firstLine.color.map(
+    (value) => Math.round(value * 0.65),
+  );
+
+  g.push();
+  g.noStroke();
+
+  for (let i = 0; i < count; i++) {
+    const x =
+      (i + p.noise(i * 2.71, seed)) / count;
+
+    const y =
+      h * horizon -
+      h * p.noise(i * 1.37, seed + 1) * 0.004;
+
+    const size =
+      h * p.lerp(
+        0.0008,
+        0.003,
+        p.noise(i * 3.13, seed + 2),
+      );
+
+    const opacity =
+      p.lerp(
+        60,
+        160,
+        p.noise(i * 4.17, seed + 3),
+      );
+
+    g.fill(...color, opacity);
+
+    g.ellipse(
+      x * w,
+      y,
+      size * 1.6,
+      size,
+    );
+  }
+
+  g.pop();
 }

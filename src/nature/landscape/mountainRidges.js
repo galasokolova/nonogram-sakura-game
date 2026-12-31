@@ -1,184 +1,454 @@
 import { landscapeConfig } from './landscapeConfig.js';
 
-let ridgeBuffer = null;
+const RIDGE_CONFIG = {
+  primaryCount: 18,
+  maxDepth: 3,
+  segments: 40,
+  roughness: 0.018,
+  branchProbability: 0.85,
+  primaryWidth: 0.012,
+  widthReduction: 0.42,
+};
 
 /**
- * Draw overlapping procedural ridge regions.
+ * Blend two RGB colors.
+ */
+function mixColor(a, b, amount) {
+  return a.map((value, i) =>
+    Math.round(value + (b[i] - value) * amount),
+  );
+}
+
+/**
+ * Calculate global mountain illumination.
+ */
+function getMountainIllumination(x, y) {
+  const { mountain, horizon } = landscapeConfig;
+
+  const heightProgress = Math.max(
+    0,
+    Math.min(
+      1,
+      (y - mountain.peakY) /
+        (horizon - mountain.peakY),
+    ),
+  );
+
+  const center =
+    mountain.peakX + heightProgress * 0.015;
+
+  const transitionWidth =
+    0.025 + heightProgress * 0.12;
+
+  const t = Math.max(
+    0,
+    Math.min(
+      1,
+      (x - center + transitionWidth) /
+        (transitionWidth * 2),
+    ),
+  );
+
+  // Smooth transition between light and shadow.
+  return 1 - t * t * (3 - 2 * t);
+}
+
+/**
+ * Generate and render hierarchical mountain ridges.
  */
 export function drawMountainRidges(p, g, palette, snow) {
-  const { mountain } = landscapeConfig;
-  const { regions } = mountain.ridges;
+  const { mountain, horizon } = landscapeConfig;
+  const { seed } = mountain.ridges;
 
-  // Create or resize the reusable graphics buffer.
-  if (!ridgeBuffer) {
-    ridgeBuffer = p.createGraphics(g.width, g.height);
-  } else if (ridgeBuffer.width !== g.width || ridgeBuffer.height !== g.height) {
-    ridgeBuffer.resizeCanvas(g.width, g.height);
+  const ridges = [];
+
+  const peak = {
+    x: mountain.peakX,
+    y: mountain.peakY,
+  };
+
+  for (let i = 0; i < RIDGE_CONFIG.primaryCount; i++) {
+    const t = i / (RIDGE_CONFIG.primaryCount - 1);
+
+    const ridgeSeed = seed + i * 137;
+
+    const baseX = p.lerp(0.06, 1.12, t);
+
+    const startProgress =
+      p.noise(ridgeSeed, 11) * 0.18;
+
+    const endProgress =
+      0.45 + p.noise(ridgeSeed, 23) * 0.4;
+
+    const start = {
+      x: p.lerp(peak.x, baseX, startProgress),
+      y: p.lerp(peak.y, horizon, startProgress),
+    };
+
+    const end = {
+      x: p.lerp(peak.x, baseX, endProgress),
+      y: p.lerp(peak.y, horizon, endProgress),
+    };
+
+    generateRidge(
+      p,
+      ridges,
+      start,
+      end,
+      RIDGE_CONFIG.primaryWidth,
+      0,
+      ridgeSeed,
+    );
   }
 
-  ridgeBuffer.clear();
-
-  // Generate overlapping ridge regions.
-  for (let i = 0; i < regions.length; i++) {
-    drawRidgeRegion(p, ridgeBuffer, regions[i], i, palette, snow);
-  }
+  // Render upper formations before lower formations.
+  ridges.sort(
+    (a, b) => a.start.y - b.start.y || a.depth - b.depth,
+  );
 
   const ctx = g.drawingContext;
 
   ctx.save();
   ctx.globalCompositeOperation = 'source-atop';
 
-  // Render fine procedural ridges.
-  g.image(ridgeBuffer, 0, 0);
+  for (const ridge of ridges) {
+    drawRidge(p, g, ridge, palette, snow);
+  }
 
   ctx.restore();
 }
 
 /**
- * Generate an individual mountain ridge region.
+ * Recursively generate connected ridge formations.
  */
-function drawRidgeRegion(p, g, region, regionIndex, palette, snow) {
-  const w = g.width;
-  const h = g.height;
+function generateRidge(
+  p,
+  ridges,
+  start,
+  end,
+  width,
+  depth,
+  seed,
+) {
+  const points = [];
 
-  const { horizon, mountain } = landscapeConfig;
+  const segments = Math.max(
+    12,
+    RIDGE_CONFIG.segments - depth * 8,
+  );
 
-  const { count, seed, roughness, regions } = mountain.ridges;
+  const length = Math.hypot(
+    end.x - start.x,
+    end.y - start.y,
+  );
 
-  const { lightColor, shadowColor } = palette;
+  for (let i = 0; i <= segments; i++) {
+    const t = i / segments;
 
-  const {
-    streakDensity = 0,
-    streakLength = 1,
-    streakWidth = 1,
-    streakOpacity = 0,
-  } = snow ?? {};
+    const envelope = Math.sin(Math.PI * t);
 
-  const originX = w * region.x;
-  const originY = h * region.y;
+    const largeNoise =
+      p.noise(seed, t * 5) - 0.5;
 
-  const leftX = w * region.left;
-  const rightX = w * region.right;
-  const horizonY = h * (region.endY ?? horizon);
+    const smallNoise =
+      p.noise(seed + 31, t * 24) - 0.5;
 
-  const { widthScale = 1, opacityScale = 1, densityScale = 1 } = region;
+    const roughness =
+      RIDGE_CONFIG.roughness *
+      Math.pow(0.65, depth);
 
-  const ridgeCount = Math.ceil((count / regions.length) * densityScale);
+    const displacement =
+      (largeNoise + smallNoise * 0.35) *
+      roughness *
+      envelope;
 
-  const ctx = g.drawingContext;
+    const x =
+      p.lerp(start.x, end.x, Math.pow(t, 1.35)) +
+      displacement;
 
-  ctx.save();
+    const y = p.lerp(start.y, end.y, t);
 
-  // Remove underlying ridge lines inside this region.
-  ctx.globalCompositeOperation = 'destination-out';
+    const widthVariation =
+      0.7 + p.noise(seed + 71, t * 6) * 0.6;
 
-  const mask = ctx.createLinearGradient(0, originY, 0, horizonY);
+    const taper = Math.pow(envelope, 0.7);
 
-  mask.addColorStop(0, 'rgba(0, 0, 0, 0)');
-  mask.addColorStop(0.2, 'rgba(0, 0, 0, 0.10)');
-  mask.addColorStop(0.5, 'rgba(0, 0, 0, 0.35)');
-  mask.addColorStop(0.8, 'rgba(0, 0, 0, 0.20)');
-  mask.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    points.push({
+      x,
+      y,
+      width: width * taper * widthVariation,
+    });
+  }
 
-  ctx.fillStyle = mask;
+  ridges.push({
+    start,
+    end,
+    points,
+    depth,
+    seed,
+  });
 
-  ctx.fillRect(0, originY, w, horizonY - originY);
+  if (
+    depth >= RIDGE_CONFIG.maxDepth ||
+    length < 0.055
+  ) {
+    return;
+  }
 
-  ctx.globalCompositeOperation = 'source-over';
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
+  const branchCount = depth === 0 ? 2 : 1;
 
-  for (let i = 0; i < ridgeCount; i++) {
-    const t = i / Math.max(1, ridgeCount - 1);
+  for (let i = 0; i < branchCount; i++) {
+    const branchSeed = seed + (i + 1) * 173;
 
-    const index = regionIndex * 1000 + i;
-
-    const offset = p.noise(index * 0.47, seed);
-
-    // Determine whether the ridge is covered with snow.
-    const snowNoise = p.noise(index * 1.73, seed + 10);
-
-    const isSnowCovered = snowNoise < streakDensity;
-
-    // Preserve the original ridge length.
-    const baseLength = 0.55 + p.noise(index * 0.71, seed + 1) * 0.45;
-
-    // Adjust the length of snow-covered ridges.
-    const length = isSnowCovered ? baseLength * streakLength : baseLength;
-
-    if (length <= 0) {
+    if (
+      p.noise(branchSeed, 17) >
+      RIDGE_CONFIG.branchProbability
+    ) {
       continue;
     }
 
-    const startX = originX + (t - 0.5) * w * 0.025;
+    const position =
+      0.22 +
+      (i / branchCount) * 0.45 +
+      p.noise(branchSeed, 21) * 0.1;
 
-    const startY = originY + offset * h * 0.015;
-
-    const endX = p.lerp(leftX, rightX, t);
-    const endY = horizonY;
-
-    const finalY = p.lerp(startY, endY, length);
-
-    // Select the appropriate surface color.
-    const color = isSnowCovered
-      ? i % 3 === 0
-        ? snow.shadowColor
-        : snow.lightColor
-      : i % 3 === 0
-        ? lightColor
-        : shadowColor;
-
-    // Adjust the opacity according to the surface type.
-    const opacity = Math.min(
-      1,
-      isSnowCovered
-        ? streakOpacity * (0.4 + offset * 0.6) * opacityScale
-        : (0.03 + offset * 0.12) * opacityScale
+    const pointIndex = Math.floor(
+      position * segments,
     );
 
-    // Fade the beginning and end of each ridge.
-    const gradient = ctx.createLinearGradient(0, startY, 0, finalY);
+    const parentPoint = points[pointIndex];
 
-    gradient.addColorStop(0, `rgba(${color.join(',')}, 0)`);
+    const direction =
+      p.noise(branchSeed, 43) > 0.5 ? 1 : -1;
 
-    gradient.addColorStop(0.35, `rgba(${color.join(',')}, ${opacity})`);
+    const branchLength =
+      (end.y - parentPoint.y) *
+      (0.18 + p.noise(branchSeed, 57) * 0.22);
 
-    gradient.addColorStop(0.7, `rgba(${color.join(',')}, ${opacity})`);
+    const spread =
+      width *
+      (0.8 + p.noise(branchSeed, 91) * 1.4);
 
-    gradient.addColorStop(1, `rgba(${color.join(',')}, 0)`);
+    const branchStart = {
+      x: parentPoint.x,
+      y: parentPoint.y,
+    };
 
-    ctx.strokeStyle = gradient;
+    const branchEnd = {
+      x:
+        p.lerp(
+          parentPoint.x,
+          end.x,
+          branchLength / (end.y - parentPoint.y),
+        ) +
+        direction * spread,
 
-    const baseWidth = (((0.5 + offset * 2.5) * h) / 900) * widthScale;
+      y: parentPoint.y + branchLength,
+    };
 
-    ctx.lineWidth = isSnowCovered ? baseWidth * streakWidth : baseWidth;
+    generateRidge(
+      p,
+      ridges,
+      branchStart,
+      branchEnd,
+      width * RIDGE_CONFIG.widthReduction,
+      depth + 1,
+      branchSeed,
+    );
+  }
+}
 
-    ctx.beginPath();
-    ctx.moveTo(startX, startY);
+/**
+ * Render both slopes of a ridge.
+ */
+function drawRidge(p, g, ridge, palette, snow) {
+  const variation = p.noise(ridge.seed, 103);
 
-    const segments = 60;
+  const contrast =
+    (0.18 + variation * 0.12) *
+    Math.pow(0.55, ridge.depth);
 
-    for (let j = 1; j <= segments; j++) {
-      const progress = (j / segments) * length;
+  // Illuminated slope.
+  drawSlope(
+    g,
+    ridge,
+    palette,
+    snow,
+    -1,
+    0.75,
+    contrast,
+  );
 
-      const spread = Math.pow(progress, region.curvature ?? 1.4);
+  // Shaded slope.
+  drawSlope(
+    g,
+    ridge,
+    palette,
+    snow,
+    1,
+    1.15,
+    -contrast,
+  );
+}
 
-      // Use shared noise to maintain ridge direction.
-      const variation =
-        (p.noise(regionIndex * 0.31, progress * 8, seed + 2) - 0.5) *
-        w *
-        roughness *
-        progress;
+/**
+ * Render a slope using global and local illumination.
+ */
+function drawSlope(
+  g,
+  ridge,
+  palette,
+  snow,
+  direction,
+  widthScale,
+  contrast,
+) {
+  const ctx = g.drawingContext;
 
-      const x = p.lerp(startX, endX, spread) + variation;
+  const w = g.width;
+  const h = g.height;
 
-      const y = p.lerp(startY, endY, progress);
+  const { points } = ridge;
 
-      ctx.lineTo(x, y);
-    }
+  const first = points[0];
+  const last = points[points.length - 1];
 
-    ctx.stroke();
+  const gradient = ctx.createLinearGradient(
+    0,
+    first.y * h,
+    0,
+    last.y * h,
+  );
+
+  const stops = 16;
+
+  for (let i = 0; i <= stops; i++) {
+    const t = i / stops;
+
+    const pointIndex = Math.round(
+      t * (points.length - 1),
+    );
+
+    const point = points[pointIndex];
+
+    const x =
+      point.x +
+      point.width * direction * widthScale * 0.5;
+
+    const y =
+      first.y + (last.y - first.y) * t;
+
+    const globalLight =
+      getMountainIllumination(x, y);
+
+    const strength = Math.pow(
+      Math.sin(Math.PI * t),
+      0.7,
+    );
+
+    // Keep local shading within the global light range.
+    const heightProgress = Math.max(
+      0,
+      Math.min(
+        1,
+        (y - landscapeConfig.mountain.peakY) /
+          (landscapeConfig.horizon -
+            landscapeConfig.mountain.peakY),
+      ),
+    );
+
+    const elevationLight =
+      1 - heightProgress * 0.45;
+
+    const ambientLight =
+      (0.15 + globalLight * 0.70) *
+      elevationLight;
+
+    const localLight = Math.max(
+      0,
+      Math.min(
+        1,
+        ambientLight +
+          contrast * strength * elevationLight,
+      ),
+    );
+
+    const terrainColor = mixColor(
+      palette.shadowColor,
+      palette.lightColor,
+      localLight,
+    );
+
+    const { mountain, horizon } = landscapeConfig;
+
+    const snowEnd =
+      mountain.peakY +
+      (horizon - mountain.peakY) *
+        (snow?.coverage ?? 0);
+
+    const snowAmount =
+      snow?.coverage > 0
+        ? Math.max(
+            0,
+            Math.min(
+              1,
+              (snowEnd - y) / 0.055,
+            ),
+          )
+        : 0;
+
+    const snowColor =
+      snowAmount > 0
+        ? mixColor(
+            snow.shadowColor,
+            snow.lightColor,
+            localLight,
+          )
+        : terrainColor;
+
+    const color = mixColor(
+      terrainColor,
+      snowColor,
+      snowAmount,
+    );
+
+    const opacity =
+      0.65 *
+      Math.pow(Math.sin(Math.PI * t), 0.8) *
+      Math.pow(0.85, ridge.depth);
+
+    gradient.addColorStop(
+      t,
+      `rgba(${color.join(',')}, ${opacity})`,
+    );
   }
 
-  ctx.restore();
+  ctx.fillStyle = gradient;
+
+  ctx.beginPath();
+  ctx.moveTo(first.x * w, first.y * h);
+
+  // Central ridge line.
+  for (const point of points) {
+    ctx.lineTo(
+      point.x * w,
+      point.y * h,
+    );
+  }
+
+  // Outer slope boundary.
+  for (let i = points.length - 1; i >= 0; i--) {
+    const point = points[i];
+
+    ctx.lineTo(
+      (
+        point.x +
+        point.width * direction * widthScale
+      ) * w,
+      point.y * h,
+    );
+  }
+
+  ctx.closePath();
+  ctx.fill();
 }

@@ -13,7 +13,7 @@ export const landscapeConfig = {
       distant: {
         count: 800,
         minHeight: 0.002,
-        maxHeight: 0.025,
+        maxHeight: 0.035,
         color: [145, 138, 158],
         colorVariation: 10,
         opacity: 0.3,
@@ -21,8 +21,8 @@ export const landscapeConfig = {
 
       near: {
         count: 750,
-        minHeight: 0.001,
-        maxHeight: 0.02,
+        minHeight: 0.002,
+        maxHeight: 0.03,
         color: [118, 158, 135],
         colorVariation: 8,
         opacity: 0.3,
@@ -31,7 +31,7 @@ export const landscapeConfig = {
       firstLine: {
         count: 250,
         minHeight: 0.001,
-        maxHeight: 0.02,
+        maxHeight: 0.032,
         color: [21, 43, 33],
         colorVariation: 8,
         opacity: 0.4,
@@ -81,6 +81,21 @@ export const landscapeConfig = {
     },
   },
 
+  mist: {
+    height: 0.75,
+    opacity: 0.8,
+    speed: 0.5,
+
+    colors: {
+      spring: [200, 214, 224],
+      summer: [183, 210, 224],
+      autumn: [216, 199, 181],
+      winter: [222, 231, 240],
+    },
+
+    nightColor: [48, 62, 85],
+  },
+
   mountain: {
     peakX: 0.78,
     peakY: 0.38,
@@ -97,7 +112,7 @@ export const landscapeConfig = {
     },
 
     ridges: {
-      count: 320,
+      count: 150,
       seed: 42,
       roughness: 0.025,
 

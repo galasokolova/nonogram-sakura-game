@@ -24,7 +24,7 @@ export const SEASON_PALETTES = {
       },
 
       mountain: {
-        color: [130, 145, 170],
+        color: [100, 115, 130],
         lightColor: [175, 185, 202],
         shadowColor: [95, 110, 140],
 
@@ -39,8 +39,8 @@ export const SEASON_PALETTES = {
         },
 
         ridges: {
-          lightColor: [220, 225, 235],
-          shadowColor: [45, 60, 85],
+          lightColor: [183, 195, 211],
+          shadowColor: [90, 105, 130],
           opacityMultiplier: 1,
         },
       },
@@ -102,8 +102,8 @@ export const SEASON_PALETTES = {
       },
 
       ridges: {
-        lightColor: [190, 210, 225],
-        shadowColor: [35, 55, 75],
+        lightColor: [157, 180, 197],
+        shadowColor: [76, 100, 123],
         opacityMultiplier: 1,
       },
     },
@@ -165,8 +165,8 @@ export const SEASON_PALETTES = {
       },
 
       ridges: {
-        lightColor: [225, 205, 190],
-        shadowColor: [75, 60, 70],
+        lightColor: [198, 180, 170],
+        shadowColor: [113, 101, 113],
         opacityMultiplier: 1,
       },
     },

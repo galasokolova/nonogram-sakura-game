@@ -1,5 +1,5 @@
 const DAY_HAZE = {
-  color: [235, 243, 250],
+  color: [182, 195, 207],
   topOpacity: 0.12,
   horizonOpacity: 0.6,
 };

@@ -32,6 +32,11 @@ import {
   getCloudBuffer,
 } from '../weather/clouds/clouds.js';
 
+import {
+  drawMountainMist,
+  destroyMountainMist,
+} from './mountainMist.js';
+
 /**
  * Initialize the seasonal landscape and celestial resources.
  */
@@ -89,6 +94,8 @@ export function drawLandscape(
 
   // Reuse the mountain lighting matrix for its reflection.
   drawReflection(p, landscape.distant);
+  // Render mountain mist and its lake reflection.
+  drawMountainMist(p, seasonState, dayNightState);
 
   // Surface ripples remain visible but become subtler at night.
   ctx.save();
@@ -111,6 +118,7 @@ export function resizeLandscape(p) {
  * Release landscape and celestial resources.
  */
 export function destroyLandscape() {
+  destroyMountainMist();
   destroyMoonTexture();
   destroyStars();
   destroyLandscapeCache();

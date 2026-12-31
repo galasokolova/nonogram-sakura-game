@@ -6,8 +6,8 @@ const lightningConfig = {
 
   duration: 0.3,
 
-  initialDelay: [2, 4],
-  interval: [8, 16],
+  initialDelay: [1, 3],
+  interval: [4, 9],
 
   startX: [0.2, 0.8],
   startY: [0.015, 0.09],
