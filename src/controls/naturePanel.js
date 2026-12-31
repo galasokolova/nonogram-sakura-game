@@ -174,12 +174,54 @@ export function initNaturePanel() {
         </svg>
         Gestures
       </div>
-      <div class="smart-gesture"><span>0</span> fingers — Night</div>
-      <div class="smart-gesture"><span>1</span> finger — Winter</div>
-      <div class="smart-gesture"><span>2</span> fingers — Spring</div>
-      <div class="smart-gesture"><span>3</span> fingers — Summer</div>
-      <div class="smart-gesture"><span>4</span> fingers — Autumn</div>
-      <div class="smart-gesture"><span>5</span> fingers — Day</div>
+        <p class="gesture-guide">
+          Show the back of your hand to the camera.
+          Hold each gesture briefly.
+        </p>
+
+        <div class="gesture-grid">
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">✊</span>
+            <strong>Night</strong>
+            <small>Closed fist</small>
+          </div>
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">☝️</span>
+            <strong>Winter</strong>
+            <small>Index finger</small>
+          </div>
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">✌️</span>
+            <strong>Spring</strong>
+            <small>Two fingers</small>
+          </div>
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">3</span>
+            <strong>Summer</strong>
+            <small>Three fingers</small>
+          </div>
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">4</span>
+            <strong>Autumn</strong>
+            <small>Four fingers</small>
+          </div>
+
+          <div class="gesture-card">
+            <span class="gesture-icon" aria-hidden="true">✋</span>
+            <strong>Day</strong>
+            <small>Open palm</small>
+          </div>
+
+        </div>
+
+        <p class="gesture-guide">
+          Keep your thumb folded except for Day.
+        </p>
 
       <div class="smart-instruction-title smart-voice-title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
