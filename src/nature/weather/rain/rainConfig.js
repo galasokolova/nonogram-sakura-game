@@ -27,14 +27,14 @@ export const rainConfig = {
     minSpeed: 0.45,
     maxSpeed: 0.95,
 
-    minLength: 0.008,
-    maxLength: 0.028,
+    minLength: 0.006,
+    maxLength: 0.018,
 
-    minWeight: 0.5,
-    maxWeight: 1.5,
+    minWeight: 0.55,
+    maxWeight: 0.85,
 
-    minOpacity: 45,
-    maxOpacity: 150,
+    minOpacity: 25,
+    maxOpacity: 90,
   },
 
   wind: {
@@ -54,7 +54,7 @@ export const rainConfig = {
     maxLifetime: 1.2,
 
     minRadius: 0.002,
-    maxRadius: 0.022,
+    maxRadius: 0.06,
 
     perspectivePower: 1.5,
     verticalScale: 0.25,
